@@ -55,8 +55,8 @@
         <span class="tok">Ce</span><span class="tok"> week</span><span class="tok">-end</span><span class="tok">,</span><span class="tok"> je</span><span class="tok"> rentre</span><span class="tok"> chez</span><span class="tok"> mes</span>
         <div class="xsmall" style="margin-top:6px">Le texte est découpé en <b>tokens</b> : des morceaux de mots (découpage illustratif). En français, 100 mots font environ 130 à 150 tokens.</div>
         <div class="countA" data-step="2">
-          <div class="big">8 tokens, 64 relations</div>
-          <div class="small">évaluées <b>en même temps</b> : chaque token est mis en relation avec tous les autres. Avec 100 000 tokens de contexte, cela fait 10 milliards de relations, recalculées dans chacune des dizaines de couches du réseau.</div>
+          <div class="big">8 tokens, 36 relations</div>
+          <div class="small">évaluées <b>en même temps</b> : chaque token est mis en relation avec lui-même et ceux qui le précèdent. Avec 100 000 tokens de contexte, cela fait environ 5 milliards de relations, recalculées dans chacune des dizaines de couches du réseau.</div>
         </div>
       </div>
     </section>
@@ -82,7 +82,7 @@
             <button class="ctl" id="draw10">Tirer 10 fois</button>
           </div>
           <div id="draws"></div>
-          <div class="xsmall">Le modèle ne choisit pas toujours le plus probable : il <b>tire au sort</b> selon ces probabilités. C'est pourquoi une même question ne produit jamais exactement la même réponse.</div>
+          <div class="xsmall">Le modèle ne choisit pas toujours le plus probable : il <b>tire au sort</b> selon ces probabilités. C'est pourquoi une même question donne souvent des réponses différentes, sauf à température très basse.</div>
         </div>
       </div>
     </section>
