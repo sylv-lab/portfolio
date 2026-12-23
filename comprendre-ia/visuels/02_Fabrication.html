@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fabrication d'un modèle</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .pipe { display: grid; grid-template-columns: 1fr 40px 1fr 40px 1fr 40px 1fr; align-items: stretch; height: 420px; }
+  .stage-b { display: flex; flex-direction: column; padding: 18px 18px 16px; border-radius: 3px; }
+  .stage-b .lab { margin-bottom: 4px; }
+  .stage-b h3 { font-family: var(--serif); font-weight: 600; font-size: 27px; margin: 0 0 10px; color: var(--anthracite); line-height: 1.1; }
+  .stage-b p { font-size: 18px; line-height: 1.38; margin-bottom: 9px; }
+  .stage-b .fig { font-family: var(--serif); font-size: 21px; color: var(--rouge); line-height: 1.2; margin-top: auto; }
+  .arrow { display: flex; align-items: center; justify-content: center; }
+  .s1 { background: var(--gris-fond); }
+  .s2, .s3 { background: var(--rouge-voile); }
+  .s4 { background: var(--fond); border: 2px solid var(--rouge); }
+  .bottom { display: grid; grid-template-columns: 1.15fr 1fr; column-gap: 40px; margin-top: 22px; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
+  .cmp .box { padding: 12px 14px; font-size: 17px; }
+  .q { font-size: 15px; color: var(--gris); margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="v-head">
+    <div class="v-ctx">Comprendre l'IA générative</div>
+    <h1>Un modèle s'entraîne une fois, longuement, puis il est figé</h1>
+  </header>
+  <main class="v-body">
+    <div class="pipe">
+      <div class="stage-b s1" data-step="1">
+        <span class="lab lab-o">un</span><h3>Le corpus</h3>
+        <p>Pages web, livres, articles scientifiques, code informatique, encyclopédies, forums. Filtré, nettoyé, dédoublonné.</p>
+        <p>Majoritairement en anglais.</p>
+        <div class="fig">Plus de 10 000 milliards de tokens, de l'ordre de cent millions de livres</div>
+      </div>
+      <div class="arrow" data-step="2"><svg width="34" height="20"><path d="M2 10 H28 M20 3 L30 10 L20 17" fill="none" stroke="#7A2E1F" stroke-width="2"/></svg></div>
+      <div class="stage-b s2" data-step="2">
+        <span class="lab lab-o">deux</span><h3>Le pré-entraînement</h3>
+        <p>Un seul exercice, répété des milliers de milliards de fois : <b>deviner le token suivant</b>.</p>
+        <p>À chaque erreur, des milliards de paramètres sont légèrement corrigés. Personne n'écrit de règle.</p>
+        <div class="fig">Des mois de calcul, des dizaines de milliers de processeurs, des centaines de millions de dollars</div>
+      </div>
+      <div class="arrow" data-step="4"><svg width="34" height="20"><path d="M2 10 H28 M20 3 L30 10 L20 17" fill="none" stroke="#7A2E1F" stroke-width="2"/></svg></div>
+      <div class="stage-b s3" data-step="4">
+        <span class="lab lab-o">trois</span><h3>L'ajustement</h3>
+        <p>Des dialogues exemplaires rédigés par des humains apprennent le rôle d'assistant.</p>
+        <p>Des évaluateurs comparent deux réponses : la préférée est renforcée.</p>
+        <p>Des exercices vérifiables (calcul, code) entraînent à raisonner par étapes.</p>
+        <div class="fig">Le style, la prudence, les refus viennent d'ici</div>
+      </div>
+      <div class="arrow" data-step="5"><svg width="34" height="20"><path d="M2 10 H28 M20 3 L30 10 L20 17" fill="none" stroke="#7A2E1F" stroke-width="2"/></svg></div>
+      <div class="stage-b s4" data-step="5">
+        <span class="lab lab-r">quatre</span><h3>Le modèle figé</h3>
+        <p>Un fichier de paramètres, appelés <b>poids</b>.</p>
+        <p>Une <b>date de coupure</b> : il ignore ce qui s'est passé ensuite.</p>
+        <p>Il <b>n'apprend plus</b> : vos conversations ne le modifient pas.</p>
+        <div class="fig">Chaque nouvelle version exige un nouvel entraînement</div>
+      </div>
+    </div>
+
+    <div class="bottom">
+      <div data-step="3">
+        <div class="lab" style="margin-bottom:8px">Ce que produit le pré-entraînement seul : un modèle qui complète, sans répondre</div>
+        <div class="q">Texte soumis : « Quelle est la capitale de la France ? »</div>
+        <div class="cmp">
+          <div class="box box-fill"><span class="lab">modèle de base</span><br>« Quelle est la capitale de l'Espagne ? Quelle est la capitale de l'Italie ? … »</div>
+          <div class="box box-r" data-step="4"><span class="lab lab-r">modèle ajusté</span><br>« Paris. »</div>
+        </div>
+      </div>
+      <div data-step="6" style="align-self:center">
+        <p class="key">Le savoir du modèle est figé une fois pour toutes. Ce qui semble « nouveau » dans une conversation vient d'ailleurs : du contexte, des outils, de la mémoire réinjectée.</p>
+      </div>
+    </div>
+  </main>
+  <footer class="v-foot"><span class="monogramme">sh</span><span class="pagin"></span></footer>
+</div>
+<script src="../assets/deck.js"></script>
+</body>
+</html>

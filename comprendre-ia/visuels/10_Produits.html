@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modèle et produit</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .wrap { display: grid; grid-template-columns: 420px 1fr; column-gap: 50px; height: 100%; }
+  .stack { display: flex; flex-direction: column; gap: 6px; }
+  .ly { padding: 13px 16px; border-radius: 3px; font-size: 17px; line-height: 1.3; }
+  .ly b { font-family: var(--serif); font-size: 20px; font-weight: 600; display: block; }
+  .ly.l1 { background: var(--gris-fond); }
+  .ly.l2 { background: var(--ocre-clair); }
+  .ly.l3 { background: var(--rouge-voile); }
+  .ly.l4 { background: var(--rouge-clair); }
+  .ly.core { background: var(--rouge); color: #fff; padding: 16px; }
+  .ly.core b { font-size: 24px; }
+  table.t { font-size: 18px; }
+  table.t th { font-size: 15px; padding: 8px 12px; }
+  table.t td { padding: 8px 12px; line-height: 1.3; }
+  table.t td.p { font-family: var(--serif); font-weight: 600; font-size: 20px; width: 120px; }
+  .lessons { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; column-gap: 26px; margin-top: 18px; }
+  .lessons .lab { display: block; margin-bottom: 3px; }
+  .lessons p { font-size: 17px; line-height: 1.38; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="v-head">
+    <div class="v-ctx">Comprendre l'IA générative</div>
+    <h1>Ce que l'on appelle « une IA » est un assemblage : un modèle, enveloppé dans un harnais</h1>
+  </header>
+  <main class="v-body">
+    <div class="wrap">
+      <div class="stack" data-step="1">
+        <div class="lab lab-r" style="margin-bottom:2px">le harnais</div>
+        <div class="ly l1"><b>Interface</b>Site, application mobile, intégration au traitement de texte ou à la messagerie</div>
+        <div class="ly l2"><b>Règles et garde-fous</b>Instructions système, filtres, politique de l'éditeur ou de l'employeur</div>
+        <div class="ly l3"><b>Mémoire et documents</b>Préférences retenues, projets, données de l'organisation</div>
+        <div class="ly l4"><b>Outils</b>Recherche web, code, fichiers, agents</div>
+        <div class="lab" style="margin:6px 0 2px">le moteur</div>
+        <div class="ly core"><b>Modèle</b>Le moteur : un fichier de poids, interchangeable</div>
+      </div>
+      <div>
+        <table class="t" data-step="2">
+          <tr><th>Produit</th><th>Éditeur</th><th>Modèles au cœur</th><th>Ce qui le distingue</th></tr>
+          <tr><td class="p">ChatGPT</td><td>OpenAI, États-Unis</td><td>GPT</td><td>Le plus répandu ; mémoire, recherche, agents</td></tr>
+          <tr><td class="p">Claude</td><td>Anthropic, États-Unis</td><td>Claude (Opus, Sonnet, Haiku)</td><td>Rédaction longue, analyse de documents, code</td></tr>
+          <tr><td class="p">Copilot</td><td>Microsoft, États-Unis</td><td>Au choix : GPT (OpenAI) ou Claude (Anthropic) ; modèles maison MAI dans certaines fonctions</td><td>Intégré à Microsoft 365 ; modèles de pointe facturés à l'usage</td></tr>
+          <tr><td class="p">Gemini</td><td>Google, États-Unis</td><td>Gemini</td><td>Intégré à Google Workspace et au moteur de recherche</td></tr>
+          <tr><td class="p">Vibe</td><td>Mistral AI, France</td><td>Mistral</td><td>Ex-Le Chat, renommé en mai 2026 ; éditeur européen, plusieurs modèles en open weight</td></tr>
+        </table>
+        <div class="lessons">
+          <div data-step="3"><span class="lab lab-r">même moteur, autre voiture</span><p>Le même modèle GPT ou Claude, utilisé dans ChatGPT, dans Claude ou dans Copilot, ne se comporte pas pareil : instructions, outils et données diffèrent.</p></div>
+          <div data-step="4"><span class="lab lab-r">même voiture, autre moteur</span><p>Microsoft remplace discrètement, dans Excel et Outlook, des modèles OpenAI et Anthropic par ses modèles maison, moins coûteux. Le nom du produit ne dit pas quel moteur tourne.</p></div>
+          <div data-step="5"><span class="lab lab-r">des harnais indépendants</span><p>OpenClaw ou Hermes Agent : des harnais open source, installés chez soi, auxquels on branche le modèle de son choix.</p></div>
+          <div data-step="6"><span class="lab lab-r">les questions à poser</span><p>Offre grand public ou entreprise ? Mes échanges servent-ils à l'entraînement ? Où les données sont-elles traitées ? Qui y a accès ?</p></div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="v-foot"><span class="monogramme">sh</span><span class="pagin"></span></footer>
+</div>
+<script src="../assets/deck.js"></script>
+</body>
+</html>

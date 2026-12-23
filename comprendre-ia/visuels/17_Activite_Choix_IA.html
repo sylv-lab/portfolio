@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activité : choisir une IA</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .act { display: grid; grid-template-columns: 1fr 470px; column-gap: 40px; flex: 1; min-height: 0; }
+  .consigne { font-size: 22px; line-height: 1.42; max-width: 1080px; margin-top: 12px; }
+  .consigne b { color: var(--rouge); }
+  .hd { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
+  .timer { text-align: right; flex: none; }
+  #chrono { font-family: var(--serif); font-weight: 500; font-size: 92px; line-height: 1; color: var(--rouge); font-variant-numeric: tabular-nums; }
+  #chrono.fin { color: #D32F2F; }
+  .timer .btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px; }
+  .lbl { font-family: var(--serif); font-weight: 500; font-variant-caps: small-caps; letter-spacing: .2em; color: var(--ocre); font-size: 19px; margin-bottom: 10px; }
+  .cas { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .c { border: 1px solid var(--gris-clair); border-radius: 3px; padding: 16px 20px; }
+  .c .tt { font-family: var(--serif); font-weight: 600; color: var(--rouge); font-size: 26px; line-height: 1.15; margin-bottom: 8px; }
+  .c p { font-size: 18.5px; line-height: 1.4; margin: 0; }
+  ol.crit { list-style: none; counter-reset: k; margin: 0; padding: 0; }
+  ol.crit li { counter-increment: k; display: grid; grid-template-columns: 36px 1fr; padding: 9px 0; }
+  ol.crit li::before { content: counter(k); font-family: var(--serif); font-weight: 600; color: var(--rouge); font-size: 26px; line-height: 1.1; }
+  ol.crit b { display: block; font-size: 21px; }
+  ol.crit span { color: var(--gris); font-size: 17.5px; }
+  .rendu { margin-top: 14px; background: var(--rouge-voile); border-radius: 3px; padding: 14px 18px; font-size: 19px; line-height: 1.45; }
+  .rendu b { color: var(--rouge); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="v-head">
+    <div class="v-ctx">Comprendre l'IA générative · Activité</div>
+    <div class="hd">
+      <div>
+        <h1>Votre direction vous demande quelle IA adopter</h1>
+        <p class="consigne">En groupe de quatre, recommandez <b>un produit et un modèle</b>, argumentez sur les <b>cinq critères</b>, nommez <b>votre principal risque</b>. Vous pouvez enquêter avec une IA : dites ce que vous avez vérifié vous-mêmes.</p>
+      </div>
+      <div class="timer">
+        <div id="chrono">10:00</div>
+        <div class="btns"><button class="ctl" id="go">Lancer</button><button class="ctl" id="rz">10:00</button></div>
+      </div>
+    </div>
+  </header>
+  <main class="v-body">
+    <div class="act">
+      <section>
+        <div class="lbl">les quatre organisations</div>
+        <div class="cas">
+          <div class="c"><div class="tt">1. Mairie de 8 000 habitants</div><p>120 agents, tous sous Microsoft 365. Données personnelles des administrés : état civil, aides sociales, urbanisme. Budget contraint, achats par la commande publique.</p></div>
+          <div class="c"><div class="tt">2. Start-up de vente en ligne</div><p>6 personnes, tout dans Google Workspace. Produire vite des fiches produits et répondre aux clients. Chaque euro compte, la rapidité aussi.</p></div>
+          <div class="c"><div class="tt">3. PME de la défense</div><p>80 salariés, plans et documents classifiés. Réseau interne coupé d'internet. Le client exige une confidentialité absolue.</p></div>
+          <div class="c"><div class="tt">4. Coopérative bio</div><p>45 salariés, labellisée B Corp, forte communication sur ses engagements environnementaux et sociaux. L'IA doit rester cohérente avec ces engagements.</p></div>
+        </div>
+      </section>
+      <section>
+        <div class="lbl">les cinq critères</div>
+        <ol class="crit">
+          <li><div><b>Données</b><span>Où vont-elles ? Qui peut y accéder ?</span></div></li>
+          <li><div><b>Coût</b><span>Gratuit, abonnement par salarié, serveurs ?</span></div></li>
+          <li><div><b>Intégration à l'existant</b><span>Quels outils sont déjà utilisés ?</span></div></li>
+          <li><div><b>Ouverture</b><span>Fermé ou open weight ? Dépendance ?</span></div></li>
+          <li><div><b>Impact environnemental</b><span>Que sait-on, que ne sait-on pas ?</span></div></li>
+        </ol>
+        <div class="rendu"><b>Restitution, 1 min 30 :</b> « Nous recommandons… parce que… Notre principal risque est… »</div>
+      </section>
+    </div>
+  </main>
+  <footer class="v-foot"><span class="monogramme">sh</span><span class="pagin"></span></footer>
+</div>
+<script src="../assets/deck.js"></script>
+<script>
+(function () {
+  var total = 600, left = total, iv = null;
+  var el = document.getElementById('chrono'), go = document.getElementById('go'), rz = document.getElementById('rz');
+  function show() { var m = Math.floor(left / 60), s = left % 60; el.textContent = m + ':' + (s < 10 ? '0' : '') + s; el.className = left === 0 ? 'fin' : ''; }
+  go.addEventListener('click', function () {
+    if (iv) { clearInterval(iv); iv = null; go.textContent = 'Reprendre'; }
+    else {
+      if (left === 0) left = total;
+      go.textContent = 'Pause';
+      iv = setInterval(function () { left = Math.max(0, left - 1); show(); if (left === 0) { clearInterval(iv); iv = null; go.textContent = 'Lancer'; } }, 1000);
+    }
+    go.blur();
+  });
+  rz.addEventListener('click', function () { clearInterval(iv); iv = null; left = total; go.textContent = 'Lancer'; show(); rz.blur(); });
+  show();
+})();
+</script>
+</body>
+</html>

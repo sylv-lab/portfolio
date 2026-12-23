@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'espace de sens</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .wrap { display: grid; grid-template-columns: 900px 1fr; column-gap: 36px; height: 100%; }
+  .caps .c { margin-bottom: 10px; }
+  .caps .c .lab { display: block; margin-bottom: 2px; }
+  .caps .c b.t { font-family: var(--serif); font-size: 22px; font-weight: 600; display: block; line-height: 1.15; margin-bottom: 3px; }
+  .caps .c span.x { font-size: 16px; line-height: 1.38; display: block; }
+  .ctrls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+  .hint { position: absolute; left: 0; bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="v-head">
+    <div class="v-ctx">Comprendre l'IA générative</div>
+    <h1>Pour le modèle, un mot est un vecteur : une flèche dans un espace de sens</h1>
+  </header>
+  <main class="v-body">
+    <div class="wrap">
+      <div style="position:relative">
+        <canvas id="cv"></canvas>
+        <div class="hint xsmall">Faire glisser la souris pour tourner le cube.</div>
+      </div>
+      <div class="caps">
+        <div class="c" data-step="1"><span class="lab lab-o">un</span><b class="t">Des coordonnées</b><span class="x">Chaque token est converti en une liste de nombres : ses coordonnées. On en montre trois pour l'œil ; un grand modèle en utilise plusieurs milliers.</span></div>
+        <div class="c" data-step="2"><span class="lab lab-o">deux</span><b class="t">Des voisinages</b><span class="x">Les mots employés dans les mêmes contextes pointent dans des directions proches. Personne n'a défini ces axes : ils émergent de l'entraînement.</span></div>
+        <div class="c" data-step="3"><span class="lab lab-o">trois</span><b class="t">Un mot seul est flou</b><span class="x">« il », isolé, ne désigne rien de précis : sa flèche reste dans une zone neutre.</span></div>
+        <div class="c" data-step="4"><span class="lab lab-o">quatre</span><b class="t">Le contexte déplace la flèche</b><span class="x">Dans « Le maire a refusé le contrat car il… », l'attention mêle au vecteur de « il » ceux des mots qu'il regarde. La flèche glisse vers « maire » : le modèle a compris de qui l'on parle.</span></div>
+        <div class="c" data-step="5"><span class="lab lab-o">cinq</span><b class="t">Même mot, autre sens</b><span class="ctrls"><button class="ctl" data-av="fruit">J'ai acheté un avocat bien mûr</button><button class="ctl" data-av="metier">L'avocat a plaidé longuement</button></span></div>
+        <p class="key" data-step="6" style="font-size:23px; margin-top:6px">Comprendre, pour un modèle, c'est déplacer des vecteurs dans cet espace en fonction du contexte.</p>
+      </div>
+    </div>
+  </main>
+  <footer class="v-foot"><span class="monogramme">sh</span><span class="pagin"></span></footer>
+</div>
+<script src="../assets/deck.js"></script>
+<script src="../assets/scene3d.js"></script>
+<script>
+const S = 330;
+const P = (u, v, w) => [(u - .5) * S, (v - .5) * S, (w - .5) * S];
+const WORDS = [
+  ['maire', [.80, .66, .22], 'g1'], ['élu', [.88, .56, .32], 'g1'], ['préfet', [.70, .76, .14], 'g1'],
+  ['contrat', [.20, .70, .80], 'g2'], ['marché', [.30, .58, .90], 'g2'], ['convention', [.12, .82, .70], 'g2'],
+  ['pomme', [.86, .14, .82], 'g3'], ['mangue', [.94, .28, .70], 'g3'], ['poire', [.74, .08, .92], 'g3'],
+  ['juge', [.42, .94, .30], 'g4'], ['notaire', [.30, .86, .20], 'g4']
+];
+const GROUPS = { g1: ['élus', [.84, .80, .20]], g2: ['actes juridiques', [.16, .92, .82]], g3: ['fruits', [.90, .02, .84]], g4: ['métiers du droit', [.30, 1.04, .22]] };
+const IL0 = [.44, .34, .42], IL1 = [.62, .50, .12];
+const AV = { neutre: [.62, .50, .56], fruit: [.86, .22, .78], metier: [.38, .86, .30] };
+
+const cv = document.getElementById('cv');
+const sc = Scene3D(cv, { W: 900, H: 560, yaw: -0.62, pitch: 0.34, zoom: 1.22, cy: 300, cx: 420, auto: true, amp: 0.25 });
+let step = 0, ilT = 0, av = AV.neutre.slice(), avTarget = 'neutre';
+const lerp = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
+
+function vec(word, uvw, col, w, font, dy) {
+  const o = P(0, 0, 0), tip = P(...uvw), floor = P(uvw[0], 0, uvw[2]);
+  sc.line(tip, floor, COL.gc, 1, [3, 4]);
+  sc.dot(floor, 2.5, COL.gc);
+  sc.arrow(o, tip, col, w);
+  sc.text(tip, word, font || '500 17px Inter', col === COL.gc ? COL.gris : col, 'left', 8, dy || -6);
+}
+
+function draw(now) {
+  sc.tick(now);
+  const c = sc.ctx; c.clearRect(0, 0, 900, 560);
+  if (step >= 1) {
+    // sol du cube, arêtes, axes
+    sc.poly([P(0, 0, 0), P(1, 0, 0), P(1, 0, 1), P(0, 0, 1)], 'rgba(243,244,245,0.9)');
+    const E = [[0,0,0,1,0,0],[0,0,0,0,1,0],[0,0,0,0,0,1],[1,0,0,1,1,0],[1,0,0,1,0,1],[0,1,0,1,1,0],[0,1,0,0,1,1],[0,0,1,1,0,1],[0,0,1,0,1,1],[1,1,0,1,1,1],[1,0,1,1,1,1],[0,1,1,1,1,1]];
+    E.forEach(e => sc.line(P(e[0], e[1], e[2]), P(e[3], e[4], e[5]), COL.gc, 1));
+    sc.arrow(P(0, 0, 0), P(1.12, 0, 0), COL.anth, 1.6); sc.text(P(1.14, 0, 0), 'dimension 1', '500 14px Inter', COL.anth, 'left', 4, 4);
+    sc.arrow(P(0, 0, 0), P(0, 1.12, 0), COL.anth, 1.6); sc.text(P(0, 1.14, 0), 'dimension 2', '500 14px Inter', COL.anth, 'center', 0, -6);
+    sc.arrow(P(0, 0, 0), P(0, 0, 1.12), COL.anth, 1.6); sc.text(P(0, 0, 1.16), 'dimension 3', '500 14px Inter', COL.anth, 'left', 4, 12);
+    sc.text(P(1, 1, 0), '… et des milliers d\'autres', 'italic 16px Newsreader', COL.gris, 'left', 10, -8);
+  }
+  if (step >= 2) {
+    const dim = step >= 4;
+    WORDS.forEach(([w, uvw]) => { const look = step === 4 && (w === 'maire' || w === 'contrat'); vec(w, uvw, dim && !look ? COL.gc : COL.anth, dim && !look ? 1.5 : 2); });
+    if (step === 2 || step === 3) for (const k in GROUPS) sc.text(P(...GROUPS[k][1]), GROUPS[k][0], 'italic 17px Newsreader', COL.ocre, 'center');
+  }
+  if (step >= 3 && step < 5) {
+    const t = step >= 4 ? ilT : 0;
+    const pos = lerp(IL0, IL1, t);
+    if (step >= 4) {
+      sc.line(P(...WORDS[0][1]), P(...pos), COL.rouge, 1.6, [6, 5]);
+      sc.line(P(...WORDS[3][1]), P(...pos), COL.rouge, 0.8, [6, 5]);
+      if (t < 1) vec('il', IL0, COL.gc, 1.5);
+      vec(t > .98 ? 'il, c’est-à-dire le maire' : 'il', pos, COL.rouge, 3.2, '600 19px Inter', 24);
+    } else vec('il', pos, COL.rouge, 3.2, '600 19px Inter');
+  }
+  if (step >= 5) {
+    av = lerp(av, AV[avTarget], 0.06);
+    vec('avocat', av, COL.rouge, 3.2, '600 19px Inter');
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+let anim = null;
+window.addEventListener('step', e => {
+  const prev = step; step = e.detail.step;
+  if (step === 4 && prev < 4) { ilT = 0; clearInterval(anim); anim = setInterval(() => { ilT = Math.min(1, ilT + 0.012); if (ilT >= 1) clearInterval(anim); }, 16); }
+  if (step === 4 && prev > 4) ilT = 1;
+  if (step < 5) { avTarget = 'neutre'; av = AV.neutre.slice(); }
+});
+document.querySelectorAll('[data-av]').forEach(b => b.onclick = e => {
+  avTarget = avTarget === b.dataset.av ? 'neutre' : b.dataset.av;
+  document.querySelectorAll('[data-av]').forEach(x => x.classList.toggle('on', x.dataset.av === avTarget));
+  e.target.blur();
+});
+</script>
+</body>
+</html>

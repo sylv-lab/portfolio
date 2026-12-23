@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz : vrai ou faux</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .zone { position: relative; flex: 1; min-height: 0; }
+  .ecran { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; transition: opacity .25s; }
+  .lbl { font-family: var(--serif); font-weight: 500; font-variant-caps: small-caps; letter-spacing: .2em; color: var(--ocre); font-size: 22px; margin-bottom: 18px; }
+  .intro .lead { font-size: 34px; max-width: 1150px; }
+  .intro .cpt { margin-top: 26px; font-size: 22px; color: var(--gris); }
+  .intro .cpt b { color: var(--rouge); font-weight: 600; }
+  .intro .btns { margin-top: 34px; }
+  .aff { font-family: var(--serif); font-weight: 600; color: var(--anthracite); font-size: 58px; line-height: 1.18; max-width: 1350px; }
+  .choix { margin-top: 34px; display: flex; align-items: center; gap: 22px; }
+  .opt { font-family: var(--serif); font-weight: 600; font-size: 36px; line-height: 1; color: var(--anthracite); border: 1.5px solid var(--gris-clair); border-radius: 3px; padding: 14px 44px; transition: background .25s, color .25s, border-color .25s, opacity .25s; }
+  .revele .opt.ok { background: var(--rouge); border-color: var(--rouge); color: #fff; }
+  .revele .opt.ko { opacity: .28; }
+  .vote { margin-left: 18px; font-size: 24px; color: var(--gris); transition: opacity .25s; }
+  .rep { margin-top: 30px; transition: opacity .25s; }
+  .corr { font-size: 30px; line-height: 1.38; max-width: 1100px; }
+  .mot { margin-top: 12px; font-size: 17px; letter-spacing: .14em; font-variant-caps: all-small-caps; color: var(--ocre); font-weight: 500; }
+  /* Choix des affirmations (vue enseignant, avant la séance) */
+  .sel { position: absolute; inset: 0; background: var(--fond); display: none; flex-direction: column; z-index: 5; }
+  .sel.show { display: flex; }
+  .sel .hd { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+  .sel .hd .t { font-family: var(--serif); font-weight: 600; color: var(--rouge); font-size: 28px; }
+  .sel .hd .n { font-size: 18px; color: var(--gris); }
+  .liste { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 26px; overflow: auto; }
+  .it { display: grid; grid-template-columns: 26px 34px 1fr; align-items: start; gap: 8px; padding: 5px 10px; border-radius: 3px; cursor: pointer; font-size: 15px; line-height: 1.28; }
+  .it:hover { background: var(--gris-fond); }
+  .it .cb { width: 20px; height: 20px; border: 1.5px solid var(--gris-clair); border-radius: 3px; margin-top: 1px; }
+  .it.on .cb { background: var(--rouge); border-color: var(--rouge); }
+  .it .no { font-family: var(--serif); font-weight: 600; color: var(--ocre); }
+  .it .vf { color: var(--gris); font-size: 14px; text-align: right; }
+  .it:not(.on) .tx { color: var(--gris); }
+  .sel .btns { display: flex; gap: 10px; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="v-head">
+    <div class="v-ctx">Comprendre l'IA générative · Quiz</div>
+    <h1>Vrai, faux, ou on ne sait pas ?</h1>
+  </header>
+  <main class="v-body">
+    <div class="zone" id="zone"></div>
+  </main>
+  <footer class="v-foot"><span class="monogramme">sh</span><span class="pagin"></span></footer>
+</div>
+<script>
+(function () {
+  var Q = [
+    { a: "Quand je lui parle, ChatGPT apprend de notre conversation.", r: "Faux", c: "Le modèle est figé après son entraînement. Vos conversations peuvent servir plus tard à entraîner un nouveau modèle, jamais celui qui vous répond.", k: "training, modèle figé" },
+    { a: "Deux personnes qui posent exactement la même question obtiennent la même réponse.", r: "Faux", c: "Chaque réponse résulte d'un tirage parmi les suites les plus probables : même question, réponses différentes.", k: "probabilité, tirage" },
+    { a: "Une nouvelle conversation repart de zéro, sauf si l'application a une mémoire activée.", r: "Vrai", c: "Le modèle ne garde rien. La mémoire appartient à l'application, qui stocke des éléments et les remet dans le contexte.", k: "mémoire, context window" },
+    { a: "Quand l'IA cherche sur internet, c'est le modèle qui navigue.", r: "Faux", c: "Le modèle écrit une demande de recherche. L'application l'exécute et place les résultats dans son contexte.", k: "outil, tool calling" },
+    { a: "Quand une information manque à la fois dans ses données et dans son contexte, un modèle peut produire une réponse plausible mais fausse.", r: "Vrai", c: "Le modèle produit toujours la suite la plus probable. Sans information disponible, cette suite peut être fausse : on parle d'hallucination. Elle devient plus rare avec les modèles récents, la recherche web et les documents fournis.", k: "hallucination, contexte" },
+    { a: "Le modèle lit et écrit des mots entiers.", r: "Faux", c: "Il lit et écrit des tokens, des morceaux de mots. Un mot courant fait souvent un token, un mot long ou rare en fait plusieurs.", k: "token" },
+    { a: "Un modèle connaît l'actualité jusqu'au jour où je lui parle.", r: "Faux", c: "Il n'a rien lu après sa date de coupure. Il ne connaît l'actualité que si l'application lance une recherche web.", k: "knowledge cutoff" },
+    { a: "Entraîner un modèle et l'utiliser, c'est la même opération.", r: "Faux", c: "L'entraînement fabrique le modèle, une fois, sur une masse de textes. L'utilisation (inference) le fait répondre, à chaque question, sans le modifier.", k: "training, inference" },
+    { a: "ChatGPT et GPT, c'est la même chose.", r: "Faux", c: "ChatGPT est un produit : une interface, des règles, une mémoire, des outils autour d'un modèle. GPT est le modèle, le moteur dans la voiture.", k: "produit, modèle, harness" },
+    { a: "Plus je donne de contexte utile (document, situation, attendu), meilleure est la réponse.", r: "Vrai", c: "Le modèle répond à partir de tout ce qu'il lit, bien plus qu'à partir de la formulation de la question.", k: "contexte" },
+    { a: "Dans une conversation très longue, le modèle peut perdre de vue les consignes données au début.", r: "Vrai", c: "La fenêtre de contexte est limitée : dans un échange très long, les messages anciens sont résumés ou sortent de la fenêtre, et leur poids diminue. Bonne pratique : repartir d'une nouvelle conversation avec un résumé.", k: "context window" },
+    { a: "Par défaut, ChatGPT peut utiliser mes conversations pour entraîner ses modèles.", r: "Vrai", c: "Le réglage est activé par défaut sur les comptes personnels, gratuits comme payants. On le désactive dans les paramètres, rubrique contrôle des données.", k: "données, entraînement" },
+    { a: "Si je désactive l'entraînement, mes anciennes conversations sont retirées de l'entraînement.", r: "Faux", c: "Le réglage ne vaut que pour les nouvelles conversations. Ce qui a été partagé avant peut déjà avoir servi.", k: "données, entraînement" },
+    { a: "Si je supprime une conversation Gemini, toutes ses copies disparaissent.", r: "Faux", c: "Les conversations sélectionnées pour une relecture humaine sont conservées jusqu'à trois ans, même après suppression de l'historique.", k: "données, relecture humaine" },
+    { a: "ChatGPT, Gemini et Claude sont des modèles open source.", r: "Faux", c: "Ce sont trois modèles fermés : leurs poids ne sont pas publiés, on n'y accède qu'à travers les services de leur éditeur, à ses conditions.", k: "modèle fermé" },
+    { a: "Un modèle open weight peut fonctionner sur un ordinateur coupé d'internet.", r: "Vrai", c: "Ses poids sont téléchargeables : installé sur la machine, il répond sans que rien ne sorte. C'est ce qu'utilise une organisation qui veut garder ses données.", k: "open weight" },
+    { a: "Les grands modèles chinois, comme DeepSeek ou Qwen, sont des modèles fermés.", r: "Faux", c: "La plupart des grands modèles chinois (DeepSeek, Qwen, Kimi) sont publiés en open weight : téléchargeables et utilisables sans passer par les serveurs de leur éditeur.", k: "open weight, géopolitique" },
+    { a: "Mistral, l'entreprise française, ne publie que des modèles fermés.", r: "Faux", c: "Mistral publie à la fois des modèles open weight, téléchargeables, et des modèles fermés réservés à ses offres commerciales. Son argument principal auprès des organisations européennes est la souveraineté.", k: "Europe, souveraineté" },
+    { a: "Un modèle chinois installé sur les serveurs d'une entreprise française envoie ses données en Chine.", r: "Faux", c: "Installé sur ses propres serveurs, un modèle open weight ne communique avec personne : les données restent dans l'entreprise. Il garde en revanche les choix de son éditeur, par exemple sur les sujets politiquement sensibles.", k: "open weight, géopolitique" },
+    { a: "Une entreprise américaine peut être tenue de livrer des données à la justice américaine, même si ces données sont stockées en Europe.", r: "Vrai", c: "Le CLOUD Act (2018) permet aux autorités américaines d'exiger d'une entreprise américaine les données qu'elle contrôle, où qu'elles soient stockées. C'est un argument central des offres européennes.", k: "droit, souveraineté" },
+    { a: "Chaque requête consomme de moins en moins d'énergie : l'impact environnemental total de l'IA baisse.", r: "Faux", c: "Chaque requête consomme moins grâce aux progrès techniques, mais le nombre de requêtes augmente plus vite : la consommation totale progresse. C'est l'effet ciseau (visuel 16).", k: "impact environnemental, effet ciseau" },
+    { a: "L'IA générative va supprimer plus d'emplois qu'elle n'en créera.", r: "On ne sait pas", c: "Les prévisions publiées divergent fortement, et l'effet dépendra des choix des organisations et des politiques publiques. C'est une question ouverte, que personne ne peut trancher aujourd'hui.", k: "emploi, question ouverte" }
+  ];
+  var KEY = 'sh-quiz-l1-sel-v2', sel = null;
+  try { sel = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!Array.isArray(sel)) sel = Q.map(function (_, i) { return i; });
+  sel = sel.filter(function (i) { return i >= 0 && i < Q.length; }).sort(function (a, b) { return a - b; });
+  var n = sel.length, h = '';
+  h += '<div class="ecran intro" data-step="0" data-until="0">' +
+       '<div class="lbl">mode d\'emploi</div>' +
+       '<div class="lead">Une affirmation à la fois. Vrai, faux, ou on ne sait pas : main levée pour chaque réponse, puis la correction.</div>' +
+       '<div class="cpt">' + (n ? '<b>' + n + '</b> affirmation' + (n > 1 ? 's' : '') : 'Aucune affirmation choisie') + '</div>' +
+       '<div class="btns"><button class="ctl" id="choisir">Choisir les affirmations</button></div></div>';
+  sel.forEach(function (qi, k) {
+    var q = Q[qi], s1 = 2 * k + 1, s2 = 2 * k + 2;
+    h += '<div class="ecran" data-s2="' + s2 + '" data-step="' + s1 + '" data-until="' + s2 + '">' +
+         '<div class="lbl">affirmation ' + (k + 1) + ' / ' + n + '</div>' +
+         '<div class="aff">' + q.a + '</div>' +
+         '<div class="choix">' + ['Vrai', 'Faux', 'On ne sait pas'].map(function (o) { return '<span class="opt ' + (q.r === o ? 'ok' : 'ko') + '">' + o + '</span>'; }).join('') +
+         '<span class="vote" data-step="' + s1 + '" data-until="' + s1 + '">Main levée, réponse par réponse</span></div>' +
+         '<div class="rep" data-step="' + s2 + '"><div class="corr">' + q.c + '</div><div class="mot">' + q.k + '</div></div></div>';
+  });
+  var items = Q.map(function (q, i) {
+    return '<div class="it' + (sel.indexOf(i) >= 0 ? ' on' : '') + '" data-i="' + i + '"><span class="cb"></span><span class="no">' + (i + 1) + '</span><span class="tx">' + q.a + '</span></div>';
+  }).join('');
+  h += '<div class="sel" id="sel"><div class="hd"><span class="t">Choisir les affirmations</span><span class="n" id="nsel"></span></div>' +
+       '<div class="liste" id="liste">' + items + '</div>' +
+       '<div class="btns"><button class="ctl" id="tout">Tout cocher</button><button class="ctl" id="rien">Tout décocher</button><button class="ctl on" id="valider">Valider</button><button class="ctl" id="annuler">Annuler</button></div></div>';
+  document.getElementById('zone').innerHTML = h;
+
+  var box = document.getElementById('sel');
+  function compte() {
+    var c = box.querySelectorAll('.it.on').length;
+    document.getElementById('nsel').textContent = c + ' sur ' + Q.length + ' retenue' + (c > 1 ? 's' : '');
+  }
+  function ouvrir() { box.classList.add('show'); compte(); }
+  document.getElementById('choisir').addEventListener('click', function (e) { ouvrir(); e.target.blur(); });
+  document.getElementById('liste').addEventListener('click', function (e) {
+    var it = e.target.closest('.it'); if (!it) return;
+    it.classList.toggle('on'); compte();
+  });
+  document.getElementById('tout').addEventListener('click', function (e) { box.querySelectorAll('.it').forEach(function (x) { x.classList.add('on'); }); compte(); e.target.blur(); });
+  document.getElementById('rien').addEventListener('click', function (e) { box.querySelectorAll('.it').forEach(function (x) { x.classList.remove('on'); }); compte(); e.target.blur(); });
+  document.getElementById('annuler').addEventListener('click', function () { location.reload(); });
+  document.getElementById('valider').addEventListener('click', function () {
+    var c = [].map.call(box.querySelectorAll('.it.on'), function (x) { return +x.dataset.i; });
+    try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {}
+    location.hash = ''; location.reload();
+  });
+  window.addEventListener('step', function (e) {
+    document.querySelectorAll('.ecran[data-s2]').forEach(function (el) { el.classList.toggle('revele', e.detail.step === +el.dataset.s2); });
+  });
+  window.addEventListener('keydown', function (e) {
+    if ((e.key === 'q' || e.key === 'Q') && window.DECK && window.DECK.step === 0) ouvrir();
+  });
+})();
+</script>
+<script src="../assets/deck.js"></script>
+</body>
+</html>

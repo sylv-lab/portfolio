@@ -1,0 +1,164 @@
+/* Bibliothèque de visuels : comprendre l'IA générative
+   Charte : Newsreader (titres), Inter (corps), rouge pompéien #7A2E1F.
+   Scène fixe 1600 x 900 mise à l'échelle de l'écran par deck.js. */
+
+@font-face { font-family: 'Newsreader'; font-weight: 400; font-style: normal; font-display: swap; src: url('fonts/Newsreader_24pt-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'Newsreader'; font-weight: 400; font-style: italic; font-display: swap; src: url('fonts/Newsreader_24pt-Italic.woff2') format('woff2'); }
+@font-face { font-family: 'Newsreader'; font-weight: 500; font-style: normal; font-display: swap; src: url('fonts/Newsreader_24pt-Medium.woff2') format('woff2'); }
+@font-face { font-family: 'Newsreader'; font-weight: 600; font-style: normal; font-display: swap; src: url('fonts/Newsreader_24pt-SemiBold.woff2') format('woff2'); }
+@font-face { font-family: 'Newsreader'; font-weight: 700; font-style: normal; font-display: swap; src: url('fonts/Newsreader_24pt-Bold.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 400; font-style: normal; font-display: swap; src: url('fonts/Inter_18pt-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 400; font-style: italic; font-display: swap; src: url('fonts/Inter_18pt-Italic.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 500; font-style: normal; font-display: swap; src: url('fonts/Inter_18pt-Medium.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 600; font-style: normal; font-display: swap; src: url('fonts/Inter_18pt-SemiBold.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 700; font-style: normal; font-display: swap; src: url('fonts/Inter_18pt-Bold.woff2') format('woff2'); }
+
+:root {
+  --rouge: #7A2E1F;
+  --rouge-clair: #F0D9D1;
+  --rouge-voile: #F8ECE8;
+  --anthracite: #2C3E50;
+  --gris: #7F8C8D;
+  --gris-clair: #BDC3C7;
+  --gris-fond: #F3F4F5;
+  --ocre: #8A6B3A;
+  --ocre-clair: #EEE6D8;
+  --vert: #27AE60;
+  --fond: #FFFFFF;
+  --serif: 'Newsreader', Cambria, Georgia, serif;
+  --sans: 'Inter', Aptos, Calibri, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fond); color: var(--anthracite); }
+body { font-family: var(--sans); overflow: hidden; -webkit-font-smoothing: antialiased; }
+
+/* Scène */
+.stage {
+  position: absolute; left: 50%; top: 50%;
+  width: 1600px; height: 900px;
+  transform-origin: 50% 50%;
+  background: var(--fond);
+  padding: 44px 64px 0 64px;
+  display: flex; flex-direction: column;
+  font-size: 21px; line-height: 1.35;
+}
+.v-head { flex: none; }
+.v-ctx {
+  font-family: var(--sans); font-size: 15px; letter-spacing: .18em;
+  font-variant-caps: all-small-caps; color: var(--gris); margin-bottom: 10px;
+}
+.v-ctx .num { font-family: var(--serif); font-weight: 500; color: var(--ocre); font-variant-caps: small-caps; letter-spacing: .2em; font-size: 19px; margin-right: 10px; }
+h1 {
+  font-family: var(--serif); font-weight: 600; color: var(--rouge);
+  font-size: 42px; line-height: 1.12; margin: 0; max-width: 1350px;
+}
+.v-body { flex: 1; position: relative; margin-top: 24px; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; }
+.v-body > * { flex: none; }
+.v-body > .wrap { flex: 1; height: auto !important; min-height: 0; }
+.v-foot {
+  flex: none; height: 56px; display: flex; justify-content: space-between; align-items: center;
+}
+.monogramme {
+  font-family: var(--serif); font-weight: 500; font-variant-caps: small-caps;
+  font-feature-settings: 'smcp'; letter-spacing: .18em; color: var(--rouge); font-size: 20px;
+}
+.pagin { font-size: 14px; color: var(--gris); font-variant-numeric: tabular-nums; }
+
+/* Typo de contenu */
+.serif { font-family: var(--serif); }
+.lead { font-family: var(--serif); font-size: 26px; line-height: 1.3; color: var(--anthracite); }
+.lab { font-size: 14px; letter-spacing: .14em; font-variant-caps: all-small-caps; color: var(--gris); font-weight: 500; }
+.lab-r { color: var(--rouge); }
+.lab-o { color: var(--ocre); }
+.small { font-size: 17px; line-height: 1.35; }
+.xsmall { font-size: 14px; line-height: 1.35; color: var(--gris); }
+.muted { color: var(--gris); }
+.rouge { color: var(--rouge); }
+.ocre { color: var(--ocre); }
+b, strong { font-weight: 600; }
+.key {
+  font-family: var(--serif); font-style: italic; font-size: 27px; line-height: 1.3; color: var(--rouge);
+}
+p { margin: 0 0 .5em 0; }
+ol.num { margin: 0; padding-left: 1.3em; }
+ol.num li { margin-bottom: .35em; padding-left: .2em; }
+ol.num li::marker { font-family: var(--serif); color: var(--ocre); font-weight: 600; }
+
+/* Boîtes */
+.box { border: 1.5px solid var(--gris-clair); border-radius: 3px; padding: 18px 20px; background: var(--fond); }
+.box-r { border-color: var(--rouge); }
+.box-fill { background: var(--gris-fond); border-color: transparent; }
+.box-rose { background: var(--rouge-voile); border-color: transparent; }
+.box-ocre { background: var(--ocre-clair); border-color: transparent; }
+.tok {
+  display: inline-block; padding: 4px 9px; margin: 0 3px 6px 0; border-radius: 3px;
+  background: var(--gris-fond); border: 1.5px solid var(--gris-clair);
+  font-family: var(--sans); font-size: 20px; white-space: pre;
+}
+.tok.hot { background: var(--rouge-clair); border-color: var(--rouge); }
+.tok.new { background: var(--ocre-clair); border-color: var(--ocre); }
+
+/* Tableaux */
+table.t { border-collapse: collapse; width: 100%; font-size: 18px; }
+table.t th { background: var(--rouge-clair); color: var(--anthracite); font-weight: 600; text-align: left; padding: 10px 12px; border: 1px solid var(--gris-clair); }
+table.t td { padding: 10px 12px; border: 1px solid var(--gris-clair); vertical-align: top; }
+table.t td.rowh { font-weight: 600; background: var(--gris-fond); width: 220px; }
+
+/* Contrôles interactifs */
+button.ctl {
+  font-family: var(--sans); font-size: 16px; font-weight: 500;
+  border: 1.5px solid var(--rouge); color: var(--rouge); background: var(--fond);
+  padding: 8px 16px; border-radius: 3px; cursor: pointer; white-space: nowrap;
+}
+button.ctl:hover { background: var(--rouge-voile); }
+button.ctl.on { background: var(--rouge); color: #fff; }
+input[type=range] { accent-color: var(--rouge); }
+
+/* Révélation progressive */
+[data-step] { transition: opacity .45s ease; }
+.step-hidden { opacity: 0 !important; pointer-events: none !important; }
+
+/* Barre de navigation discrète */
+.nav {
+  position: fixed; right: 14px; bottom: 10px; display: flex; gap: 6px; z-index: 30;
+}
+.nav a, .nav button {
+  font-family: var(--sans); font-size: 13px; color: var(--gris); background: var(--fond);
+  border: 1px solid var(--gris-clair); border-radius: 3px; padding: 4px 9px; cursor: pointer; text-decoration: none;
+}
+.nav .stepc { font-size: 13px; color: var(--gris); padding: 4px 6px; font-variant-numeric: tabular-nums; }
+
+/* Aide clavier */
+.help {
+  position: fixed; inset: 0; background: rgba(255,255,255,.96); display: none; z-index: 40;
+  align-items: center; justify-content: center; font-size: 18px;
+}
+.help.show { display: flex; }
+.help table td { padding: 6px 18px; }
+.help table td:first-child { font-weight: 600; color: var(--rouge); text-align: right; }
+
+/* Utilitaires de mise en page */
+.row { display: flex; gap: 28px; }
+.col { display: flex; flex-direction: column; }
+.abs { position: absolute; }
+svg text { font-family: var(--sans); }
+
+html:has(body:not(.index)) { overflow: hidden; }
+/* Version en ligne : bouton principal, écrans tactiles, sommaire sur petit écran */
+.nav { align-items: center; }
+.v-foot { justify-content: flex-start; gap: 24px; }
+.nav .suiv { background: var(--rouge); border-color: var(--rouge); color: #fff; }
+@media (pointer: coarse) { .nav a, .nav button { padding: 11px 14px; } .nav .stepc { white-space: nowrap; } .nav [data-a="help"] { display: none; } }
+@media (max-width: 899px) {
+  body.index { overflow: auto; }
+  .index .stage { position: static; width: auto; height: auto; padding: 28px 20px; }
+  .index .ttl h1 { font-size: 34px; }
+  .index .ttl .sub { font-size: 19px; }
+  .index .grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .index .tile { height: auto; }
+  .index .foot { flex-direction: column; }
+}
+@media (max-width: 899px) and (orientation: portrait) {
+  body:not(.index)::after { content: "Tournez l'appareil pour agrandir le visuel."; position: fixed; bottom: 72px; left: 0; right: 0; text-align: center; font-size: 15px; color: var(--gris); }
+}

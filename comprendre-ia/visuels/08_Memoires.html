@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les trois mémoires</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  table.t { font-size: 19px; table-layout: fixed; }
+  table.t th { font-family: var(--serif); font-size: 23px; font-weight: 600; padding: 10px 14px; }
+  table.t th .lab { display: block; font-family: var(--sans); font-size: 13px; }
+  table.t td { padding: 9px 14px; line-height: 1.33; }
+  table.t td.rowh { width: 190px; font-size: 16px; }
+  table.t th.h1 { background: var(--gris-fond); }
+  table.t th.h2 { background: var(--rouge-clair); }
+  table.t th.h3 { background: var(--ocre-clair); }
+  .ana { font-family: var(--serif); font-style: italic; font-size: 21px; }
+  .flow { display: grid; grid-template-columns: 1fr 380px; column-gap: 40px; margin-top: 22px; align-items: center; }
+  .flow svg text { font-size: 15px; fill: var(--anthracite); }
+  .flow svg .tt { font-family: var(--serif); font-weight: 600; font-size: 18px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="v-head">
+    <div class="v-ctx">Comprendre l'IA générative</div>
+    <h1>Trois mémoires très différentes, dont une seule est réellement apprise</h1>
+  </header>
+  <main class="v-body">
+    <table class="t">
+      <tr>
+        <th style="width:190px; background:#fff; border-color:transparent"></th>
+        <th class="h1" data-step="1"><span class="lab">mémoire longue</span>Les poids</th>
+        <th class="h2" data-step="2"><span class="lab">mémoire de travail</span>Le contexte</th>
+        <th class="h3" data-step="3"><span class="lab">mémoire externe</span>La mémoire réinjectée</th>
+      </tr>
+      <tr>
+        <td class="rowh">Ce que c'est</td>
+        <td data-step="1">Le savoir général acquis à l'entraînement, inscrit dans les milliards de paramètres.</td>
+        <td data-step="2">La page en cours : instructions, documents, conversation.</td>
+        <td data-step="3">Des textes stockés hors du modèle, qu'un système choisit de recopier dans la page.</td>
+      </tr>
+      <tr>
+        <td class="rowh">Sa nature</td>
+        <td data-step="1">Diffuse : ni fiches ni sources, des tendances statistiques.</td>
+        <td data-step="2">Littérale et précise : le texte exact est sous les yeux.</td>
+        <td data-step="3">Du texte ordinaire : notes sur vous, documents d'un projet, base documentaire de l'organisation.</td>
+      </tr>
+      <tr>
+        <td class="rowh">Sa durée</td>
+        <td data-step="1">Figée jusqu'à la version suivante du modèle.</td>
+        <td data-step="2">Le temps d'un appel, puis effacée.</td>
+        <td data-step="3">Tant qu'on ne l'efface pas. Consultable et modifiable.</td>
+      </tr>
+      <tr>
+        <td class="rowh">Ce qu'elle sait de vous</td>
+        <td data-step="1">Rien.</td>
+        <td data-step="2">Ce que vous y avez mis.</td>
+        <td data-step="3">Ce que l'application a retenu ou ce à quoi vous lui donnez accès.</td>
+      </tr>
+      <tr>
+        <td class="rowh">Analogie</td>
+        <td data-step="1" class="ana">La culture générale</td>
+        <td data-step="2" class="ana">Le dossier ouvert sur le bureau</td>
+        <td data-step="3" class="ana">Le classeur dont un assistant sort quelques fiches avant le rendez-vous</td>
+      </tr>
+    </table>
+
+    <div class="flow">
+      <svg width="980" height="150" viewBox="0 0 980 150" data-step="4">
+        <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10" fill="none" stroke="#2C3E50" stroke-width="1.5"/></marker>
+        <marker id="ao" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10" fill="none" stroke="#8A6B3A" stroke-width="1.5"/></marker></defs>
+        <rect x="2" y="30" width="200" height="80" rx="3" fill="#EEE6D8"/>
+        <text class="tt" x="16" y="62">Mémoire externe</text><text x="16" y="88">notes, projets, documents</text>
+        <line x1="204" y1="70" x2="296" y2="70" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#ar)"/>
+        <text x="214" y="58" font-size="13" fill="#7F8C8D">sélection</text>
+        <rect x="300" y="30" width="200" height="80" rx="3" fill="#F0D9D1"/>
+        <text class="tt" x="314" y="62">Contexte</text><text x="314" y="88">la page en cours</text>
+        <line x1="502" y1="70" x2="594" y2="70" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#ar)"/>
+        <rect x="598" y="30" width="200" height="80" rx="3" fill="#F3F4F5"/>
+        <text class="tt" x="612" y="62">Modèle</text><text x="612" y="88">les poids, inchangés</text>
+        <line x1="800" y1="70" x2="880" y2="70" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#ar)"/>
+        <text class="tt" x="886" y="76">Réponse</text>
+        <path d="M920 82 V136 H102 V114" fill="none" stroke="#8A6B3A" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ao)"/>
+        <text x="330" y="130" font-size="13" fill="#8A6B3A">l'application peut enregistrer une nouvelle note pour plus tard</text>
+      </svg>
+      <p class="key" data-step="5" style="font-size:23px">La « mémoire » d'un assistant n'est pas un apprentissage : c'est un classeur de textes recopiés dans la page. Elle se consulte, se corrige, s'efface.</p>
+    </div>
+  </main>
+  <footer class="v-foot"><span class="monogramme">sh</span><span class="pagin"></span></footer>
+</div>
+<script src="../assets/deck.js"></script>
+</body>
+</html>

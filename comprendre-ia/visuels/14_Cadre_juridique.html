@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadre juridique</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .cj { display: grid; grid-template-columns: 1fr 380px; column-gap: 30px; flex: 1; min-height: 0; }
+  .etages { display: flex; flex-direction: column; gap: 12px; }
+  .etage { display: grid; grid-template-columns: 210px 1fr; column-gap: 22px; padding: 14px 18px; border-radius: 3px; background: var(--gris-fond); border-left: 5px solid var(--gris-clair); }
+  .etage.e3 { background: var(--rouge-voile); border-left-color: var(--rouge); }
+  .et-lab .lab { display: block; }
+  .et-lab .nom { font-family: var(--serif); font-weight: 600; font-size: 30px; line-height: 1.05; color: var(--anthracite); margin: 2px 0 4px; }
+  .etage.e3 .et-lab .nom { color: var(--rouge); }
+  .et-lab .ss { font-size: 15px; line-height: 1.3; color: var(--gris); }
+  .cards { display: grid; gap: 14px; }
+  .cards.c2 { grid-template-columns: 1fr 1.25fr; }
+  .cards.c3 { grid-template-columns: repeat(3, 1fr); }
+  .card { background: #fff; border: 1.5px solid var(--gris-clair); border-radius: 3px; padding: 10px 14px; }
+  .etage.e3 .card { border-color: var(--rouge-clair); }
+  .card .tt { font-family: var(--serif); font-weight: 600; font-size: 22px; color: var(--rouge); line-height: 1.1; }
+  .card .an { font-size: 14px; color: var(--ocre); font-weight: 500; letter-spacing: .04em; margin-left: 6px; }
+  .card p { font-size: 16.5px; line-height: 1.33; margin: 5px 0 0; }
+  .niv { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; row-gap: 3px; font-size: 16px; line-height: 1.25; margin-top: 6px; }
+  .niv .k { font-weight: 600; color: var(--anthracite); }
+  .niv .v { color: var(--gris); }
+  .quote { font-family: var(--serif); font-style: italic; font-size: 23px; line-height: 1.2; color: var(--rouge); margin-top: 4px; }
+  .frise { display: flex; gap: 8px; margin-top: 7px; }
+  .frise span { flex: 1; padding-left: 4px; padding-right: 4px; text-align: center; font-size: 15px; padding-top: 4px; padding-bottom: 4px; border-radius: 3px; border: 1.5px solid var(--rouge); line-height: 1.2; }
+  .frise span b { display: block; font-family: var(--serif); font-size: 19px; }
+  .frise span.x { background: var(--rouge); color: #fff; }
+  .frise span.x b { color: #fff; }
+  .cle { font-family: var(--serif); font-style: italic; font-size: 27px; line-height: 1.25; color: var(--rouge); margin-top: 14px; padding-left: 18px; border-left: 3px solid var(--rouge); }
+  .questions { align-self: start; }
+  .questions .tt { font-family: var(--serif); font-weight: 600; font-size: 25px; color: var(--rouge); line-height: 1.15; margin-bottom: 12px; }
+  .questions ol.num li { font-size: 19px; line-height: 1.32; margin-bottom: .6em; }
+  .questions .fin { font-size: 16px; color: var(--gris); border-top: 1px solid var(--gris-clair); padding-top: 10px; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="v-head">
+    <div class="v-ctx">Comprendre l'IA générative</div>
+    <h1>Trois étages de règles, qui s'appliquent en même temps</h1>
+  </header>
+  <main class="v-body">
+    <div class="cj">
+      <div>
+        <div class="etages">
+
+          <section class="etage e1" data-step="1">
+            <div class="et-lab">
+              <span class="lab">Étage 1</span>
+              <div class="nom">Europe</div>
+              <div class="ss">Règles communes aux <span style="white-space:nowrap">vingt-sept</span> pays</div>
+            </div>
+            <div class="cards c2">
+              <div class="card">
+                <div class="tt">RGPD<span class="an">2018</span></div>
+                <p>Protège les données personnelles. Votre organisation en répond ; le fournisseur de l'outil n'a le droit d'en faire que ce que dit le contrat.</p>
+              </div>
+              <div class="card">
+                <div class="tt">AI Act<span class="an">2024</span></div>
+                <div class="niv">
+                  <span class="k">Interdits</span><span class="v">depuis février 2025 (émotions au travail, notation sociale)</span>
+                  <span class="k">Haut risque</span><span class="v">recrutement, éducation, crédit : décembre 2027</span>
+                  <span class="k">Transparence</span><span class="v">savoir qu'on parle à une IA</span>
+                  <span class="k">Pour tous</span><span class="v">l'employeur forme ses équipes</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="etage e2" data-step="2">
+            <div class="et-lab">
+              <span class="lab">Étage 2</span>
+              <div class="nom">France</div>
+              <div class="ss">Applique les règles européennes et ajoute les siennes</div>
+            </div>
+            <div class="cards c3">
+              <div class="card">
+                <div class="tt">CNIL</div>
+                <p>Fait appliquer le RGPD : contrôle, sanctionne, publie des recommandations sur l'IA.</p>
+              </div>
+              <div class="card">
+                <div class="tt">Droit du travail</div>
+                <p>Consulter le CSE avant de déployer. Un pilote utilisé par tous est déjà un déploiement (Nanterre, 2025).</p>
+              </div>
+              <div class="card">
+                <div class="tt">Secteur public</div>
+                <p>Données sensibles de l'État : cloud qualifié SecNumCloud, protégé des lois de pays tiers (2024, 2026).</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="etage e3" data-step="3">
+            <div class="et-lab">
+              <span class="lab lab-r">Étage 3</span>
+              <div class="nom">Pays de l'éditeur</div>
+              <div class="ss">Le plus souvent, les <span style="white-space:nowrap">États-Unis</span></div>
+            </div>
+            <div class="cards c3">
+              <div class="card">
+                <div class="tt">CLOUD Act<span class="an">2018</span></div>
+                <p>La justice américaine peut exiger d'une entreprise américaine les données qu'elle détient, où qu'elles soient stockées.</p>
+              </div>
+              <div class="card">
+                <div class="tt">Sénat, juin 2025</div>
+                <div class="quote">« Non, je ne peux pas le garantir. »</div>
+                <p>Microsoft France, sous serment.</p>
+              </div>
+              <div class="card">
+                <div class="tt">Accords Europe et États-Unis</div>
+                <div class="frise">
+                  <span class="x"><b>2015</b>annulé</span>
+                  <span class="x"><b>2020</b>annulé</span>
+                  <span><b>2023</b>contesté</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+        <div class="cle" data-step="4">La question n'est pas de savoir où sont les serveurs. C'est de savoir à quelle loi répond l'entreprise.</div>
+      </div>
+
+      <div class="box box-r questions" data-step="5">
+        <div class="tt">Avant de déposer un document dans un outil</div>
+        <ol class="num">
+          <li>Contient-il des données personnelles, ou des informations que mon organisation protège ?</li>
+          <li>L'outil est-il couvert par un contrat de mon organisation ?</li>
+          <li>Qui l'édite, et à quelle loi cet éditeur répond-il ?</li>
+          <li>Si je ne sais pas répondre : le délégué à la protection des données ou le service informatique.</li>
+        </ol>
+        <div class="fin">En cas d'erreur, c'est vous qui transmettez, et votre organisation avec vous.</div>
+      </div>
+    </div>
+  </main>
+  <footer class="v-foot"><span class="monogramme">sh</span><span class="pagin"></span></footer>
+</div>
+<script src="../assets/deck.js"></script>
+</body>
+</html>

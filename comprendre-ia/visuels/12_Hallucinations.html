@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pourquoi le modèle hallucine</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .wrap { display: grid; grid-template-columns: 760px 1fr; column-gap: 50px; height: 100%; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 30px; }
+  .q { font-size: 18px; background: var(--gris-fond); padding: 9px 12px; border-radius: 3px; min-height: 70px; line-height: 1.32; }
+  .hist { display: grid; grid-template-columns: 90px 1fr 46px; row-gap: 11px; column-gap: 8px; align-items: center; font-size: 17px; margin: 20px 0; }
+  .hist .b { height: 18px; background: var(--rouge); }
+  .hist .b.f { background: var(--ocre); }
+  .hist .pc { color: var(--gris); font-variant-numeric: tabular-nums; }
+  .ans { border: 1.5px solid var(--anthracite); border-radius: 3px; padding: 12px 14px; font-size: 18px; line-height: 1.32; }
+  .same { margin-top: 18px; }
+  .side .lab { display: block; margin-bottom: 4px; }
+  .side ol { font-size: 19.5px; line-height: 1.38; }
+  .side ol li { margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="v-head">
+    <div class="v-ctx">Comprendre l'IA générative</div>
+    <h1>Le modèle hallucine quand le plausible remplace l'information absente</h1>
+  </header>
+  <main class="v-body">
+    <div class="wrap">
+      <div>
+        <div class="two">
+          <div data-step="1">
+            <span class="lab">le modèle « sait »</span>
+            <div class="q">« En quelle année a eu lieu la prise de la Bastille ? »</div>
+            <div class="hist">
+              <span>1789</span><div class="b" style="width:96%"></div><span class="pc">96 %</span>
+              <span>1788</span><div class="b" style="width:2%"></div><span class="pc">2 %</span>
+              <span>1790</span><div class="b" style="width:1%"></div><span class="pc">1 %</span>
+              <span>autres</span><div class="b" style="width:1%"></div><span class="pc">1 %</span>
+            </div>
+            <div class="ans">« La prise de la Bastille a eu lieu le 14 juillet 1789. »</div>
+          </div>
+          <div data-step="2">
+            <span class="lab">le modèle « ne sait pas »</span>
+            <div class="q">« Quel est le numéro de l'arrêt du Conseil d'État sur [un point de droit très rare] ? »</div>
+            <div class="hist">
+              <span>412305</span><div class="b f" style="width:9%"></div><span class="pc">9 %</span>
+              <span>398117</span><div class="b f" style="width:8%"></div><span class="pc">8 %</span>
+              <span>431870</span><div class="b f" style="width:8%"></div><span class="pc">8 %</span>
+              <span>autres</span><div class="b f" style="width:75%"></div><span class="pc">75 %</span>
+            </div>
+            <div class="ans">« Il s'agit de l'arrêt CE, n° 412305, qui précise que… »</div>
+          </div>
+        </div>
+        <p class="key same" data-step="3">Dans les deux cas, la phrase a la même assurance : le modèle produit la <b>forme</b> attendue (une date, un numéro, une référence), même quand le contenu manque.</p>
+        <p class="xsmall" data-step="2">Numéros fictifs, probabilités illustratives.</p>
+      </div>
+      <div class="side">
+        <div data-step="4"><span class="lab lab-r">trois causes</span>
+          <ol class="num">
+            <li><b>L'information n'est pas sur la page</b> et elle est rare dans le corpus : le modèle comble avec du vraisemblable.</li>
+            <li><b>Le savoir est figé et coupé du monde</b> : le modèle n'a accès qu'à du texte, jamais aux faits eux-mêmes, et rien après sa date de coupure.</li>
+            <li><b>L'entraînement a longtemps récompensé la réponse</b> plutôt que l'aveu d'ignorance : tenter sa chance rapporte plus que « je ne sais pas ».</li>
+          </ol>
+        </div>
+        <div data-step="5" style="margin-top:14px"><span class="lab lab-r">les parades</span>
+          <p style="font-size:19px">Mettre les sources dans la page, activer la recherche, demander les références et les vérifier, autoriser explicitement « je ne sais pas ».</p>
+          <p class="muted" style="font-size:17px">Devenu rare sur les faits courants, le risque se loge aujourd'hui dans les détails précis : références, chiffres, citations, noms propres.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="v-foot"><span class="monogramme">sh</span><span class="pagin"></span></footer>
+</div>
+<script src="../assets/deck.js"></script>
+</body>
+</html>

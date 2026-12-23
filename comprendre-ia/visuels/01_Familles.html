@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Familles de l'IA</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .wrap { display: grid; grid-template-columns: 900px 1fr; column-gap: 44px; height: 100%; }
+  svg .nm { font-family: var(--serif); font-weight: 600; font-size: 25px; fill: var(--anthracite); }
+  svg .dt { font-size: 15px; fill: var(--ocre); font-weight: 600; letter-spacing: .06em; }
+  svg .ex { font-size: 16px; fill: var(--gris); }
+  svg .inv .nm, svg .inv .ex { fill: #fff; }
+  svg .inv .dt { fill: var(--rouge-clair); }
+  .side p { font-size: 18px; line-height: 1.4; margin-bottom: 14px; }
+  .side .lab { display: block; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="v-head">
+    <div class="v-ctx">Comprendre l'IA générative</div>
+    <h1>« L'IA » est une famille entière : les assistants conversationnels n'en sont qu'une branche récente</h1>
+  </header>
+  <main class="v-body">
+    <div class="wrap">
+      <svg width="900" height="600" viewBox="0 0 900 600">
+        <g data-step="1">
+          <rect x="1" y="1" width="898" height="598" rx="3" fill="#fff" stroke="#BDC3C7" stroke-width="1.5"/>
+          <text class="nm" x="24" y="38">Intelligence artificielle</text><text class="dt" x="330" y="37">DEPUIS 1956</text>
+          <text class="ex" x="24" y="64">Systèmes experts à règles écrites à la main, moteurs d'échecs, planification d'itinéraires</text>
+        </g>
+        <g data-step="2">
+          <rect x="34" y="84" width="832" height="500" rx="3" fill="#FCF7F5" stroke="#BDC3C7" stroke-width="1.5"/>
+          <text class="nm" x="58" y="120">Apprentissage automatique</text><text class="dt" x="386" y="119">ESSOR DANS LES ANNÉES 1990</text>
+          <text class="ex" x="58" y="146">Filtres anti-spam, scoring de crédit, détection de fraude, prévision de la demande</text>
+        </g>
+        <g data-step="3">
+          <rect x="68" y="166" width="764" height="402" rx="3" fill="#F8ECE8" stroke="#BDC3C7" stroke-width="1.5"/>
+          <text class="nm" x="92" y="202">Apprentissage profond</text><text class="dt" x="358" y="201">PERCÉE EN 2012</text>
+          <text class="ex" x="92" y="228">Reconnaissance d'images et de la parole, traduction automatique, imagerie médicale</text>
+        </g>
+        <g data-step="4">
+          <rect x="102" y="248" width="696" height="304" rx="3" fill="#F0D9D1" stroke="#BDC3C7" stroke-width="1.5"/>
+          <text class="nm" x="126" y="284">IA générative</text><text class="dt" x="294" y="283">GRAND PUBLIC EN 2022</text>
+          <text class="ex" x="126" y="310">Produit du contenu nouveau : images, sons, vidéos, code, texte</text>
+        </g>
+        <g data-step="5" class="inv">
+          <rect x="136" y="330" width="628" height="206" rx="3" fill="#7A2E1F"/>
+          <text class="nm" x="160" y="370">Grands modèles de langage (LLM)</text><text class="dt" x="160" y="398">ARCHITECTURE TRANSFORMER, 2017</text>
+          <text class="ex" x="160" y="440">Claude, GPT, Gemini, Mistral, Muse (Meta), DeepSeek,</text>
+          <text class="ex" x="160" y="464">Qwen, GLM, Kimi… et Copilot, qui s'appuie sur plusieurs d'entre eux.</text>
+          <text class="ex" x="160" y="504" font-style="italic">Ce qu'on appelle aujourd'hui couramment « l'IA ».</text>
+        </g>
+      </svg>
+      <div class="side">
+        <p data-step="1"><span class="lab lab-o">un</span>Des machines qui accomplissent des tâches que l'on associe à l'intelligence humaine. Les premiers systèmes suivent <b>des règles écrites par des humains</b>.</p>
+        <p data-step="2"><span class="lab lab-o">deux</span>Bascule décisive : on ne programme plus les règles, on <b>montre des exemples</b> et la machine en extrait les régularités.</p>
+        <p data-step="3"><span class="lab lab-o">trois</span>Des réseaux de neurones à très nombreuses couches, entraînés sur d'immenses volumes de données grâce aux processeurs graphiques.</p>
+        <p data-step="4"><span class="lab lab-o">quatre</span>Le système ne classe plus, il <b>produit</b>. ChatGPT, en novembre 2022, fait entrer cette branche dans le grand public.</p>
+        <p data-step="5"><span class="lab lab-o">cinq</span>Des modèles de génération de texte, devenus généralistes à force de taille : ils rédigent, résument, traduisent, codent, raisonnent.</p>
+        <p class="key" data-step="6">L'essentiel de l'IA déjà en production dans les organisations relève des cercles extérieurs, bien moins visibles.</p>
+      </div>
+    </div>
+  </main>
+  <footer class="v-foot"><span class="monogramme">sh</span><span class="pagin"></span></footer>
+</div>
+<script src="../assets/deck.js"></script>
+</body>
+</html>

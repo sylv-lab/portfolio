@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Empreinte environnementale</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .ee { display: grid; grid-template-rows: auto 1fr auto; row-gap: 16px; flex: 1; min-height: 0; }
+
+  /* Étape 1 : la chaîne */
+  .chaine { display: grid; grid-template-columns: 1fr 30px 1.25fr 30px 1fr 30px 0.85fr 30px 1.25fr; align-items: stretch; }
+  .maillon { background: var(--gris-fond); border-radius: 3px; padding: 9px 14px; border-left: 5px solid var(--gris-clair); }
+  .maillon.d { border-left-color: var(--rouge); background: var(--rouge-voile); }
+  .maillon.i { border-left-color: var(--ocre); background: var(--ocre-clair); }
+  .maillon.n { border-left-color: var(--anthracite); }
+  .maillon .tag { font-size: 13px; letter-spacing: .14em; font-variant-caps: all-small-caps; font-weight: 600; }
+  .maillon.d .tag { color: var(--rouge); }
+  .maillon.i .tag { color: var(--ocre); }
+  .maillon.n .tag { color: var(--anthracite); }
+  .maillon .nom { font-family: var(--serif); font-weight: 600; font-size: 23px; line-height: 1.1; color: var(--anthracite); margin: 1px 0 3px; }
+  .maillon p { font-size: 15.5px; line-height: 1.3; margin: 0; color: var(--anthracite); }
+  .maillon p.g { color: var(--gris); font-size: 14.5px; margin-top: 2px; }
+  .fl { display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--gris); }
+
+  /* Panneaux */
+  .panneaux { display: grid; grid-template-columns: 1fr 540px; column-gap: 24px; min-height: 0; }
+  .panneau { border: 1.5px solid var(--gris-clair); border-radius: 3px; padding: 12px 18px 10px; display: flex; flex-direction: column; }
+  .panneau.r { border-color: var(--rouge); }
+  .panneau .tt { font-family: var(--serif); font-weight: 600; font-size: 25px; color: var(--rouge); line-height: 1.1; margin-bottom: 8px; }
+  .src { font-size: 12.5px; color: var(--gris); line-height: 1.3; margin-top: auto; padding-top: 6px; }
+
+  /* Étapes 2 et 3 : le mix */
+  .mix { display: grid; grid-template-columns: 175px 1fr 1fr; column-gap: 18px; row-gap: 5px; align-items: center; }
+  .mix .h { font-size: 13.5px; letter-spacing: .1em; font-variant-caps: all-small-caps; color: var(--gris); font-weight: 600; padding-bottom: 2px; border-bottom: 1px solid var(--gris-clair); }
+  .mix .s { font-size: 17px; font-weight: 500; }
+  .mix .s.o { font-style: italic; color: var(--ocre); font-weight: 400; }
+  .cell { display: flex; align-items: center; height: 24px; }
+  .b { display: inline-block; height: 18px; border-radius: 2px; }
+  .b.co { background: var(--rouge); }
+  .b.co.o { background: var(--ocre); }
+  .b.eau { background: #3E6A8A; }
+  .b.eau.rg { background: #3E6A8A; opacity: .32; }
+  .v { font-size: 15.5px; margin-left: 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .v.o { color: var(--ocre); }
+  .v.g { color: var(--gris); }
+
+  .fr { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--gris-clair); }
+  .fr-h { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
+  .fr-h .lab { margin-right: 6px; }
+  .fr-h button.ctl { font-size: 14.5px; padding: 4px 12px; }
+  .pile { display: flex; height: 34px; border-radius: 3px; overflow: hidden; background: var(--gris-fond); }
+  .seg { height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; font-size: 14.5px; font-weight: 500; transition: width .7s ease; }
+  .seg.cen { background: var(--rouge); color: #fff; }
+  .seg.agr { background: var(--ocre); color: #fff; }
+  .seg.pot { background: var(--gris-clair); color: var(--anthracite); }
+  .seg.ind { background: var(--gris); color: #fff; }
+  .seg.aut { background: #DADDE0; color: var(--anthracite); }
+  .fr-t { font-size: 15.5px; line-height: 1.3; margin-top: 6px; min-height: 40px; }
+
+  /* Étape 4 : la trajectoire */
+  .traj { display: grid; grid-template-columns: 170px 1fr; column-gap: 12px; row-gap: 7px; align-items: center; }
+  .traj .s { font-size: 16px; line-height: 1.15; }
+  .traj .s i { color: var(--gris); font-size: 14px; }
+  .b.av { background: var(--gris); }
+  .b.dc { background: var(--rouge); }
+  .b.dc.p { background: repeating-linear-gradient(45deg, var(--rouge-clair), var(--rouge-clair) 6px, #fff 6px, #fff 11px); border: 1.5px dashed var(--rouge); }
+  .traj .unit { grid-column: 2; font-size: 13px; color: var(--gris); margin-top: -2px; }
+  .crois { margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--gris-clair); }
+  .crois .lab { display: block; margin-bottom: 4px; }
+  .cr { display: grid; grid-template-columns: 170px 1fr; column-gap: 12px; align-items: center; margin-top: 3px; }
+  .cr .s { font-size: 16px; line-height: 1.15; }
+  .vv { font-family: var(--serif); font-weight: 600; font-size: 24px; line-height: 1; margin-left: 10px; color: var(--anthracite); font-variant-numeric: tabular-nums; }
+  .vv.r { color: var(--rouge); }
+  .b.dc2 { background: #B9786A; }
+  .pentes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .pente { background: var(--gris-fond); border-radius: 3px; padding: 7px 10px; }
+  .pente.r { background: var(--rouge-voile); }
+  .pente .chf { font-family: var(--serif); font-weight: 600; font-size: 32px; line-height: 1; color: var(--anthracite); }
+  .pente.r .chf { color: var(--rouge); }
+  .pente p { font-size: 14px; line-height: 1.25; margin: 4px 0 0; }
+  .lignes { margin-top: 10px; }
+  .lignes p { font-size: 15.5px; line-height: 1.3; margin: 0 0 6px; padding-left: 12px; border-left: 2px solid var(--gris-clair); }
+  .lignes p.r { border-left-color: var(--rouge); }
+
+  .cle { font-family: var(--serif); font-style: italic; font-size: 26px; line-height: 1.25; color: var(--rouge); padding-left: 18px; border-left: 3px solid var(--rouge); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="v-head">
+    <div class="v-ctx">Comprendre l'IA générative</div>
+    <h1>L'empreinte de l'IA passe d'abord par l'électricité</h1>
+  </header>
+  <main class="v-body">
+    <div class="ee">
+
+      <div class="chaine" data-step="1">
+        <div class="maillon">
+          <span class="tag">Point de départ</span>
+          <div class="nom">Usages</div>
+          <p>Requêtes, documents, images, agents</p>
+        </div>
+        <div class="fl">→</div>
+        <div class="maillon d">
+          <span class="tag">Direct</span>
+          <div class="nom">Data centre</div>
+          <p>Calcul des puces et refroidissement</p>
+          <p class="g">Plus la fabrication des puces, mal mesurée</p>
+        </div>
+        <div class="fl">→</div>
+        <div class="maillon i">
+          <span class="tag">Indirect</span>
+          <div class="nom">Centrales</div>
+          <p>Le mix de production d'électricité</p>
+        </div>
+        <div class="fl">→</div>
+        <div class="maillon">
+          <span class="tag">Effets</span>
+          <div class="nom">CO2 et eau</div>
+          <p>Global et local</p>
+        </div>
+        <div class="fl">↺</div>
+        <div class="maillon n">
+          <span class="tag">Induit</span>
+          <div class="nom">Effet rebond</div>
+          <p>Moins par requête, beaucoup plus de requêtes</p>
+        </div>
+      </div>
+
+      <div class="panneaux">
+
+        <div class="panneau" data-step="2">
+          <div class="tt">Le mix décide, et le meilleur pour le climat n'est pas le meilleur pour l'eau</div>
+          <div class="mix">
+            <span></span>
+            <span class="h">CO2 sur le cycle de vie, g par kWh</span>
+            <span class="h" data-step="3">Eau consommée, litres par MWh</span>
+
+            <span class="s">Charbon</span>
+            <div class="cell"><span class="b co" style="width:230px"></span><span class="v">820</span></div>
+            <div class="cell" data-step="3"><span class="b eau" style="width:102px"></span><span class="b eau rg" style="width:94px"></span><span class="v">1 200 à 2 300</span></div>
+
+            <span class="s">Gaz</span>
+            <div class="cell"><span class="b co" style="width:137px"></span><span class="v">490</span></div>
+            <div class="cell" data-step="3"><span class="b eau rg" style="width:119px"></span><span class="v">0 à 1 400 selon le refroidissement</span></div>
+
+            <span class="s o">Europe, moyenne</span>
+            <div class="cell"><span class="b co o" style="width:50px"></span><span class="v o">178</span></div>
+            <span></span>
+
+            <span class="s">Photovoltaïque</span>
+            <div class="cell"><span class="b co" style="width:14px"></span><span class="v">48</span></div>
+            <div class="cell" data-step="3"><span class="b eau" style="width:3px"></span><span class="v g">presque rien</span></div>
+
+            <span class="s o">France, 2025</span>
+            <div class="cell"><span class="b co o" style="width:6px"></span><span class="v o">19,6</span></div>
+            <span></span>
+
+            <span class="s">Nucléaire</span>
+            <div class="cell"><span class="b co" style="width:4px"></span><span class="v">12</span></div>
+            <div class="cell" data-step="3"><span class="b eau" style="width:128px"></span><span class="b eau rg" style="width:102px"></span><span class="v">1 500 à 2 700</span></div>
+
+            <span class="s">Éolien</span>
+            <div class="cell"><span class="b co" style="width:3px"></span><span class="v">11</span></div>
+            <div class="cell" data-step="3"><span class="b eau" style="width:3px"></span><span class="v g">presque rien</span></div>
+          </div>
+
+          <div class="fr" data-step="3">
+            <div class="fr-h">
+              <span class="lab">France, eau douce</span>
+              <button class="ctl on" data-m="p">Prélevée</button>
+              <button class="ctl" data-m="c">Consommée</button>
+            </div>
+            <div class="pile">
+              <div class="seg cen" id="s-cen"></div>
+              <div class="seg agr" id="s-agr"></div>
+              <div class="seg pot" id="s-pot"></div>
+              <div class="seg ind" id="s-ind"></div>
+              <div class="seg aut" id="s-aut"></div>
+            </div>
+            <div class="fr-t" id="fr-t"></div>
+          </div>
+
+          <div class="src" data-step="2">Sources : GIEC AR5, médianes ; RTE, Bilan électrique 2025 ; consommation d'eau par MWh : NEI et WEF, États-Unis ; France : SDES, moyenne 2010 à 2019.</div>
+        </div>
+
+        <div class="panneau r" data-step="4">
+          <div class="tt">Le niveau est modeste, la pente ne l'est pas</div>
+          <div class="traj">
+            <span class="s">Aviation <i>2022</i></span>
+            <div class="cell"><span class="b av" style="width:230px"></span><span class="v">≈ 800</span></div>
+            <span class="s">Data centres <i>2024</i></span>
+            <div class="cell"><span class="b dc" style="width:52px"></span><span class="v">180</span></div>
+            <span class="s">Data centres <i>2035, projection</i></span>
+            <div class="cell"><span class="b dc p" style="width:101px"></span><span class="v">≈ 350</span></div>
+            <span class="unit">millions de tonnes de CO2 par an ; tous usages des data centres, l'IA en est une partie</span>
+          </div>
+          <div class="crois">
+            <div class="lab">Hausse de la consommation d'électricité en 2025</div>
+            <div class="cr"><span class="s">Monde, tous usages</span><div class="cell"><span class="b av" style="width:13px"></span><span class="vv">+3 %</span></div></div>
+            <div class="cr"><span class="s">Data centres</span><div class="cell"><span class="b dc2" style="width:75px"></span><span class="vv">+17 %</span></div></div>
+            <div class="cr"><span class="s">Data centres IA</span><div class="cell"><span class="b dc" style="width:220px"></span><span class="vv r">+50 %</span></div></div>
+          </div>
+          <div class="lignes">
+            <p>Avec la route et l'aviation, l'un des rares secteurs dont les émissions augmentent encore d'ici 2030.</p>
+            <p class="r">Chaque requête consomme moins, l'ensemble consomme plus : c'est l'effet ciseau, au visuel suivant.</p>
+          </div>
+          <div class="src">Sources : AIE, Energy and AI (2025) et Key Questions on Energy and AI (2026) ; Google, août 2025.</div>
+        </div>
+
+      </div>
+
+      <div class="cle" data-step="5">Par requête, l'IA pèse peu. Par trajectoire, elle compte. Et l'électricité la plus sobre en carbone n'est pas la plus sobre en eau.</div>
+    </div>
+  </main>
+  <footer class="v-foot"><span class="monogramme">sh</span><span class="pagin"></span></footer>
+</div>
+<script src="../assets/deck.js"></script>
+<script>
+(function () {
+  const MODES = {
+    p: { w: { cen: 46, agr: 0, pot: 0, ind: 0, aut: 54 },
+         l: { cen: 'Centrales : près de la moitié', aut: 'Eau potable, irrigation, industrie' },
+         t: "Eau prélevée dans les rivières : celle des centrales y retourne presque entièrement, plus chaude." },
+    c: { w: { cen: 12, agr: 58, pot: 26, ind: 4, aut: 0 },
+         l: { cen: 'Centrales', agr: 'Agriculture 58 %', pot: 'Eau potable 26 %', ind: '' },
+         t: "Eau consommée, c'est-à-dire évaporée ou absorbée, non restituée : l'agriculture domine, les centrales pèsent 12 %." }
+  };
+  const ids = ['cen', 'agr', 'pot', 'ind', 'aut'];
+  function setMode(m) {
+    const M = MODES[m];
+    ids.forEach(k => {
+      const el = document.getElementById('s-' + k);
+      el.style.width = M.w[k] + '%';
+      el.textContent = M.l[k] || '';
+    });
+    const t = document.getElementById('fr-t');
+    t.textContent = M.t;
+    typoFr(t);
+    document.querySelectorAll('.fr-h button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  }
+  document.querySelectorAll('.fr-h button').forEach(b => b.addEventListener('click', e => { setMode(b.dataset.m); b.blur(); }));
+  setMode('p');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outils et agents</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .wrap { display: grid; grid-template-columns: 650px 1fr; column-gap: 50px; height: 100%; }
+  #loop text { font-size: 16px; fill: var(--anthracite); }
+  #loop .tt { font-family: var(--serif); font-weight: 600; font-size: 21px; }
+  #loop .edge { fill: none; stroke: var(--gris-clair); stroke-width: 2.5; transition: stroke .3s; }
+  #loop .edge.on { stroke: var(--rouge); stroke-width: 3.5; }
+  #loop .el { font-size: 13.5px; fill: var(--gris); }
+  .task { font-size: 19px; background: var(--gris-fond); padding: 10px 14px; border-radius: 3px; margin-bottom: 12px; }
+  .trace { display: grid; grid-template-columns: 34px 1fr; row-gap: 14px; column-gap: 10px; font-size: 19px; }
+  .trace .n { font-family: var(--serif); color: var(--ocre); font-weight: 600; font-size: 20px; }
+  .call { font-family: Consolas, 'Courier New', monospace; font-size: 16.5px; background: var(--rouge-voile); padding: 1px 6px; border-radius: 2px; }
+  .res { color: var(--gris); }
+  .agent { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr 1fr; column-gap: 26px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="v-head">
+    <div class="v-ctx">Comprendre l'IA générative</div>
+    <h1>Le modèle ne fait qu'écrire : c'est l'environnement qui agit à sa place</h1>
+  </header>
+  <main class="v-body">
+    <div class="wrap">
+      <svg id="loop" width="650" height="600" viewBox="0 0 650 600">
+        <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10" fill="none" stroke="#7F8C8D" stroke-width="1.5"/></marker></defs>
+        <g data-step="1">
+          <rect x="20" y="40" width="240" height="90" rx="3" fill="#F0D9D1"/>
+          <text class="tt" x="40" y="78">Contexte</text><text x="40" y="104">la page en cours</text>
+          <rect x="390" y="40" width="240" height="90" rx="3" fill="#fff" stroke="#2C3E50" stroke-width="2"/>
+          <text class="tt" x="410" y="78">Modèle</text><text x="410" y="104">lit, puis écrit du texte</text>
+          <path id="e1" class="edge" d="M262 85 H384" marker-end="url(#ar)"/>
+          <rect x="390" y="220" width="240" height="90" rx="3" fill="#F3F4F5"/>
+          <text class="tt" x="410" y="258">Texte produit</text><text x="410" y="284">réponse, ou demande d'outil ?</text>
+          <path id="e2" class="edge" d="M510 132 V214" marker-end="url(#ar)"/>
+          <rect x="390" y="440" width="240" height="90" rx="3" fill="#fff" stroke="#8A6B3A" stroke-width="2"/>
+          <text class="tt" x="410" y="478">Réponse</text><text x="410" y="504">affichée à l'utilisateur</text>
+          <path id="e5" class="edge" d="M510 312 V434" marker-end="url(#ar)"/>
+        </g>
+        <g data-step="2">
+          <rect x="20" y="220" width="240" height="90" rx="3" fill="#EEE6D8"/>
+          <text class="tt" x="40" y="258">Application</text><text x="40" y="284">exécute l'outil demandé</text>
+          <path id="e3" class="edge" d="M388 265 H266" marker-end="url(#ar)"/>
+          <text class="el" x="282" y="254">demande d'outil</text>
+          <path id="e4" class="edge" d="M140 218 V136" marker-end="url(#ar)"/>
+          <text class="el" x="150" y="182">résultat ajouté</text>
+          <text class="el" x="20" y="340">recherche web, exécution de code,</text>
+          <text class="el" x="20" y="360">fichiers, courriel, agenda, bases de</text>
+          <text class="el" x="20" y="380">données, navigateur, logiciels métier</text>
+        </g>
+      </svg>
+      <div>
+        <div class="task" data-step="3"><span class="lab">demande</span><br>« Compare mes dépenses d'octobre à celles de septembre et dis-moi quels postes ont augmenté de plus de 10&nbsp;%. »</div>
+        <div class="trace">
+          <span class="n" data-step="3">1</span><span data-step="3">Le modèle écrit <span class="call">lire_fichier("releve_octobre.csv")</span><br><span class="res">L'application l'ouvre et ajoute son contenu à la page.</span></span>
+          <span class="n" data-step="4">2</span><span data-step="4">Le modèle écrit <span class="call">lire_fichier("releve_septembre.csv")</span><br><span class="res">Même opération.</span></span>
+          <span class="n" data-step="5">3</span><span data-step="5">Le modèle écrit un programme de calcul : <span class="call">executer_code(…)</span><br><span class="res">L'application l'exécute : sorties, repas livrés et abonnements dépassent 10&nbsp;%.</span></span>
+          <span class="n" data-step="6">4</span><span data-step="6">Le modèle rédige la réponse, appuyée sur des chiffres <b>calculés</b> et non devinés.</span>
+        </div>
+        <div class="agent">
+          <div data-step="7"><span class="lab lab-r">un harnais</span><p style="margin-top:4px; font-size:19px; line-height:1.38">C'est le logiciel qui organise cette boucle autour du modèle : ChatGPT, Copilot, Claude Code, ou OpenClaw en open source.</p></div>
+          <div data-step="7"><span class="lab lab-r">un agent</span><p style="margin-top:4px; font-size:19px; line-height:1.38">C'est cette boucle, dotée d'un objectif et d'autonomie : le modèle enchaîne des dizaines d'appels d'outils sans attendre de validation à chaque étape.</p></div>
+          <div data-step="8"><span class="lab lab-r">la vraie question</span><p style="margin-top:4px; font-size:19px; line-height:1.38">Elle n'est plus « que sait le modèle ? » mais <b>quels outils lui confie-t-on, avec quels droits, sous quel contrôle ?</b></p></div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="v-foot"><span class="monogramme">sh</span><span class="pagin"></span></footer>
+</div>
+<script src="../assets/deck.js"></script>
+<script>
+const ON = { 1: ['e1', 'e2', 'e5'], 2: ['e1', 'e2', 'e3', 'e4'], 3: ['e1', 'e2', 'e3', 'e4'], 4: ['e1', 'e2', 'e3', 'e4'], 5: ['e1', 'e2', 'e3', 'e4'], 6: ['e1', 'e2', 'e5'], 7: ['e1', 'e2', 'e3', 'e4'], 8: [] };
+window.addEventListener('step', e => {
+  const on = ON[e.detail.step] || [];
+  document.querySelectorAll('#loop .edge').forEach(p => p.classList.toggle('on', on.includes(p.id)));
+});
+</script>
+</body>
+</html>

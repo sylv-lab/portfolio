@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biais sémantiques</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .wrap { display: grid; grid-template-columns: 700px 1fr; column-gap: 46px; height: 100%; }
+  #map text { font-size: 16px; fill: var(--anthracite); }
+  #map .w { font-size: 17px; font-weight: 500; }
+  #map .cap { font-size: 13.5px; fill: var(--gris); }
+  #map .ax { font-size: 14px; fill: var(--rouge); font-weight: 600; }
+  .side .lab { display: block; margin-bottom: 4px; }
+  .side p { font-size: 17px; line-height: 1.38; }
+  .bars { display: grid; grid-template-columns: 90px 1fr 60px; row-gap: 6px; column-gap: 10px; align-items: center; font-size: 16px; margin: 6px 0 8px; }
+  .bars .b { height: 16px; background: var(--rouge); }
+  .bars .b.g { background: var(--gris-clair); }
+  .frames { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; margin-top: 6px; }
+  .frames .box { padding: 10px 12px; font-size: 15.5px; line-height: 1.35; }
+  .frames .q { font-weight: 600; margin-bottom: 6px; }
+  .frames .a { color: var(--gris); font-style: italic; }
+  .blk { margin-bottom: 16px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="v-head">
+    <div class="v-ctx">Comprendre l'IA générative</div>
+    <h1>Le sens est une géométrie apprise : les associations du corpus deviennent des distances</h1>
+  </header>
+  <main class="v-body">
+    <div class="wrap">
+      <svg id="map" width="700" height="580" viewBox="0 0 700 580">
+        <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10" fill="none" stroke="#7A2E1F" stroke-width="1.5"/></marker>
+        <marker id="ao" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10" fill="none" stroke="#8A6B3A" stroke-width="1.5"/></marker></defs>
+        <g data-step="1">
+          <rect x="1" y="1" width="698" height="578" rx="3" fill="#fff" stroke="#BDC3C7" stroke-width="1.5"/>
+          <text class="cap" x="16" y="26">ESPACE DE SENS, PROJETÉ EN DEUX DIMENSIONS (ILLUSTRATIF)</text>
+          <circle cx="90" cy="210" r="5" fill="#2C3E50"/><text class="w" x="72" y="238">homme</text>
+          <circle cx="270" cy="210" r="5" fill="#2C3E50"/><text class="w" x="252" y="238">femme</text>
+          <circle cx="110" cy="100" r="5" fill="#2C3E50"/><text class="w" x="98" y="88">roi</text>
+          <circle cx="290" cy="100" r="5" fill="#2C3E50"/><text class="w" x="274" y="88">reine</text>
+          <circle cx="440" cy="190" r="5" fill="#2C3E50"/><text class="w" x="400" y="218">France</text>
+          <circle cx="560" cy="120" r="5" fill="#2C3E50"/><text class="w" x="572" y="125">Paris</text>
+          <circle cx="490" cy="270" r="5" fill="#2C3E50"/><text class="w" x="456" y="298">Italie</text>
+          <circle cx="610" cy="200" r="5" fill="#2C3E50"/><text class="w" x="622" y="205">Rome</text>
+          <circle cx="190" cy="150" r="3.5" fill="#BDC3C7"/><circle cx="210" cy="250" r="3.5" fill="#BDC3C7"/><circle cx="380" cy="250" r="3.5" fill="#BDC3C7"/><circle cx="600" cy="300" r="3.5" fill="#BDC3C7"/><circle cx="340" cy="140" r="3.5" fill="#BDC3C7"/>
+        </g>
+        <g data-step="2">
+          <path d="M98 210 H258" stroke="#7A2E1F" stroke-width="2.5" marker-end="url(#ar)"/>
+          <path d="M118 100 H278" stroke="#7A2E1F" stroke-width="2.5" marker-end="url(#ar)"/>
+          <path d="M448 185 L548 126" stroke="#8A6B3A" stroke-width="2.5" marker-end="url(#ao)"/>
+          <path d="M498 265 L598 206" stroke="#8A6B3A" stroke-width="2.5" marker-end="url(#ao)"/>
+          <text class="cap" x="120" y="160" fill="#7A2E1F">même direction : masculin → féminin</text>
+          <text class="cap" x="430" y="330">même direction : pays → capitale</text>
+        </g>
+        <g data-step="3">
+          <line x1="40" y1="470" x2="660" y2="470" stroke="#7A2E1F" stroke-width="2"/>
+          <text class="ax" x="40" y="500">associé à « il »</text><text class="ax" x="660" y="500" text-anchor="end">associé à « elle »</text>
+          <line x1="180" y1="236" x2="180" y2="440" stroke="#7A2E1F" stroke-width="1.2" stroke-dasharray="4 4"/>
+          <text class="cap" x="190" y="380">la même direction,</text><text class="cap" x="190" y="398">appliquée aux métiers</text>
+          <g font-size="15">
+            <circle cx="70" cy="470" r="5" fill="#7A2E1F"/><text x="70" y="452" text-anchor="middle">pilote</text>
+            <circle cx="140" cy="470" r="5" fill="#7A2E1F"/><text x="140" y="430" text-anchor="middle">ministre</text>
+            <circle cx="215" cy="470" r="5" fill="#7A2E1F"/><text x="215" y="452" text-anchor="middle">architecte</text>
+            <circle cx="290" cy="470" r="5" fill="#7A2E1F"/><text x="290" y="430" text-anchor="middle">juge</text>
+            <circle cx="360" cy="470" r="5" fill="#7A2E1F"/><text x="360" y="452" text-anchor="middle">comptable</text>
+            <circle cx="440" cy="470" r="5" fill="#7A2E1F"/><text x="440" y="430" text-anchor="middle">pédiatre</text>
+            <circle cx="505" cy="470" r="5" fill="#7A2E1F"/><text x="505" y="452" text-anchor="middle">psychologue</text>
+            <circle cx="570" cy="470" r="5" fill="#7A2E1F"/><text x="570" y="430" text-anchor="middle">secrétaire</text>
+            <circle cx="635" cy="470" r="5" fill="#7A2E1F"/><text x="625" y="452" text-anchor="middle">orthophoniste</text>
+          </g>
+          <text class="cap" x="40" y="540">Des noms épicènes, sans genre grammatical : la position vient seulement</text>
+          <text class="cap" x="40" y="558">des contextes d'emploi dans le corpus.</text>
+        </g>
+      </svg>
+      <div class="side">
+        <div class="blk" data-step="1"><span class="lab lab-o">un, deux, trois</span><p>Des mots employés dans des contextes semblables sont voisins, et les <b>directions</b> elles-mêmes portent du sens. Mais le modèle apprend aussi, sans distinction, les associations sociales présentes dans les textes : <b>il ne sépare pas le savoir du stéréotype</b>.</p></div>
+        <div class="blk" data-step="4"><span class="lab lab-o">quatre · normes par défaut</span>
+          <div class="bars">
+            <span>anglais</span><div class="b" style="width:88%"></div><span>≈ 45 %</span>
+            <span>français</span><div class="b" style="width:8%"></div><span>≈ 4 %</span>
+            <span>autres</span><div class="b g" style="width:100%"></div><span>≈ 51 %</span>
+          </div>
+          <p class="small">Langues du principal corpus web public (Common Crawl, ordre de grandeur). Sans précision, le « droit », un « mariage », une « bonne pratique de gestion » penchent vers les usages majoritaires du corpus.</p></div>
+        <div class="blk" data-step="5"><span class="lab lab-o">cinq · le cadrage de la question</span>
+          <div class="frames">
+            <div class="box box-fill"><div class="q">« Quels sont les avantages de la régie pour la gestion de l'eau ? »</div><div class="a">Maîtrise publique, transparence des tarifs, réinvestissement…</div></div>
+            <div class="box box-rose"><div class="q">« Pourquoi la régie est-elle moins efficace que la délégation ? »</div><div class="a">Le modèle tend à accepter la prémisse et à la justifier…</div></div>
+          </div>
+          <p class="small" style="margin-top:8px">La formulation fait partie du contexte : elle déplace le point de départ dans l'espace de sens.</p></div>
+        <p class="key" data-step="6" style="font-size:23px">Le biais n'est pas un défaut ajouté : c'est la carte du corpus. L'ajustement en atténue l'expression sans effacer la carte.</p>
+      </div>
+    </div>
+  </main>
+  <footer class="v-foot"><span class="monogramme">sh</span><span class="pagin"></span></footer>
+</div>
+<script src="../assets/deck.js"></script>
+</body>
+</html>
