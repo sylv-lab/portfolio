@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ma façon de travailler avec plusieurs IA, en trois minutes. Sylvain Haget.">
+<title>Travailler avec plusieurs IA</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#F3EEE4;font-family:"Palatino Linotype",Palatino,Georgia,serif;color:#26221F}
+canvas{display:block;width:100vw;height:100vh;touch-action:none}
+#accueil{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;background:#F3EEE4;text-align:center;padding:24px}
+#accueil h1{margin:0;font-weight:normal;font-size:clamp(30px,4.6vw,58px);letter-spacing:-.01em}
+#accueil p{margin:0;font-style:italic;font-size:clamp(16px,1.7vw,21px);color:#5d554d}
+#choix{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+button{font:italic 17px "Palatino Linotype",Palatino,Georgia,serif;color:#26221F;background:transparent;border:1px solid #26221F;border-radius:40px;padding:9px 22px;cursor:pointer}
+button:hover{background:#26221F;color:#F3EEE4}
+#menu{position:fixed;left:0;right:0;bottom:14px;display:none;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 12px}
+#menu button{font-size:14px;padding:5px 13px}
+#intro{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#F3EEE4;text-align:center;padding:24px;opacity:0;transition:opacity .8s}
+#intro p{margin:0;font-size:clamp(24px,3.2vw,40px)}
+#intro p+p{font-style:italic;font-size:clamp(17px,1.8vw,22px);color:#5d554d}
+</style>
+</head>
+<body>
+<canvas id="toile"></canvas>
+<div id="accueil">
+  <h1>Travailler avec plusieurs IA</h1>
+  <p>Une méthode, et ce qui la fait changer</p>
+  <div id="choix"></div>
+  <p style="font-size:14px">Environ trois minutes. Voix générée par IA. Barre d'espace pour interrompre.</p>
+</div>
+<div id="intro"><p>Ma façon de travailler avec l'IA.</p><p>Sylvain Haget</p></div>
+<div id="menu"></div>
+<script>
+"use strict";
+// ---------------------------------------------------------------- le texte
+// JSON strict. pause : silence après la phrase, en secondes.
+window.RECIT = [
+ {"scene":"ouverture","chapitre":"","avant":0.8,"lignes":[
+  {"id": "o1", "t": "Une méthode de travail se présente souvent en étapes.", "pause": 0.7},
+  {"id": "o2", "t": "Celle que j'utilise supporte mal l'exercice.", "pause": 0.9},
+  {"id": "o3", "t": "Elle change de forme selon ce qu'elle rencontre.", "pause": 1.4}]},
+ {"scene":"intention","chapitre":"I. Ce qui compte","avant":0.6,"lignes":[
+  {"id": "i1", "t": "Je pars d'une intention.", "pause": 0.9},
+  {"id": "i2", "t": "Souvent floue, parfois précise, mais jamais claire.", "pause": 1.0},
+  {"id": "i3", "t": "Une première proposition cherche mes angles morts.", "pause": 1.2}]},
+ {"scene":"voix","chapitre":"I. Ce qui compte","avant":0.3,"lignes":[
+  {"id": "v1", "t": "Autour, il y a des avis.", "pause": 0.6},
+  {"id": "v2", "t": "Plusieurs IA, des auteurs, des collègues, des étudiants, etc.", "pause": 0.8},
+  {"id": "v3", "t": "La confrontation ou la co-construction construisent la démarche.", "pause": 1.2}]},
+ {"scene":"reel","chapitre":"I. Ce qui compte","avant":0.3,"lignes":[
+  {"id": "r1", "t": "Et il y a des contraintes.", "pause": 0.9},
+  {"id": "r2", "t": "Une institution, un calendrier, une machine, des personnes.", "pause": 0.9},
+  {"id": "r3", "t": "Certaines ne se découvrent qu'en cours de route.", "pause": 1.5}]},
+ {"scene":"necessite","chapitre":"II. Si l'une manque","avant":0.8,"lignes":[
+  {"id": "n1", "t": "L'intention, les avis et les contraintes : les trois sont nécessaires.", "pause": 0.9},
+  {"id": "n2", "t": "Sans intention, je suis le dernier avis entendu.", "pause": 1.8},
+  {"id": "n3", "t": "Sans avis extérieurs, je tourne en rond.", "pause": 1.6},
+  {"id": "n4", "t": "Sans contraintes, tout paraît juste et rien n'est utilisable.", "pause": 1.6},
+  {"id": "n5", "t": "Elles s'opposent ou se complètent. C'est ce qui les rend utiles.", "pause": 1.4}]},
+ {"scene":"accord","chapitre":"III. En pratique","avant":0.6,"lignes":[
+  {"id": "a1", "t": "Quand une IA est d'accord avec moi, je demande un second avis.", "pause": 0.8},
+  {"id": "a2", "t": "Une autre IA doit alors chercher ce qui ne va pas.", "pause": 1.0},
+  {"id": "a3", "t": "Mais c'est tout de même l'humain, moi, qui choisit les IA et leurs contextes.", "pause": 1.5, "trace": "accord"}]},
+ {"scene":"divergence","chapitre":"III. En pratique","avant":0.5,"lignes":[
+  {"id": "d1", "t": "Quand deux avis s'opposent, je ne tranche pas tout de suite.", "pause": 1.0},
+  {"id": "d2", "t": "Je cherche ce qu'aucun des deux n'a demandé.", "pause": 1.8, "trace": "divergence"}]},
+ {"scene":"exemple","chapitre":"III. En pratique","avant":0.4,"lignes":[
+  {"id": "p1", "t": "Un exemple : un outil Excel, refait avec une IA.", "pause": 0.8},
+  {"id": "p2", "t": "Le programme se bloque. L'IA cherche dans son code, puis dans Windows.", "pause": 0.8},
+  {"id": "p3", "t": "Elle m'assure que le problème n'est pas Excel.", "pause": 1.0},
+  {"id": "c1", "t": "Après presque une heure, je signale que je n'ai pas de licence Excel.", "pause": 1.4},
+  {"id": "c2", "t": "C'était sans doute la cause.", "pause": 0.9},
+  {"id": "c3", "t": "J'avais l'information. Je ne savais pas qu'elle comptait.", "pause": 2.0, "trace": "casse"}]},
+ {"scene":"regle","chapitre":"III. En pratique","avant":0.6,"lignes":[
+  {"id": "g1", "t": "De cet épisode, je pourrais tirer une règle.", "pause": 0.8},
+  {"id": "g2", "t": "Elle m'éviterait peut-être de refaire la même erreur.", "pause": 1.0},
+  {"id": "g3", "t": "Mais elle filtrerait aussi ce que je regarde.", "pause": 1.1},
+  {"id": "g4", "t": "À force, elle se confirmerait toute seule, et m'enfermerait.", "pause": 1.5},
+  {"id": "g5", "t": "C'est pour cela que je n'en fixe pas à ma réflexion.", "pause": 2.0}]},
+ {"scene":"fin","chapitre":"IV. L'adaptation","avant":0.6,"lignes":[
+  {"id": "f1", "t": "La méthode s'adapte donc en permanence.", "pause": 0.9},
+  {"id": "f2", "t": "L'IA me permet de garder ma façon de penser.", "pause": 1.2},
+  {"id": "f3", "t": "Et de pousser plus loin mes idées et mes concepts.", "pause": 3.5}]}
+];
+// À remplir quand l'audio existe : voix disponibles et durée réelle de chaque phrase.
+window.VOIX_DISPO = [{"id":"sound","nom":"Écouter","fichier":"narration.mp3"}];
+window.DUREES = {"sound": {"o1": 2.884, "o2": 3.201, "o3": 2.723, "i1": 1.35, "i2": 3.403, "i3": 3.166, "v1": 1.706, "v2": 4.275, "v3": 3.686, "r1": 1.637, "r2": 3.777, "r3": 3.005, "n1": 3.666, "n2": 2.854, "n3": 2.573, "n4": 3.704, "n5": 4.064, "a1": 3.901, "a2": 4.075, "a3": 5.576, "d1": 3.494, "d2": 3.21, "p1": 3.233, "p2": 4.479, "p3": 2.827, "c1": 3.875, "c2": 2.058, "c3": 3.691, "g1": 2.9, "g2": 3.041, "g3": 2.776, "g4": 3.32, "g5": 3.49, "f1": 2.457, "f2": 2.982, "f3": 3.343}};
+
+// ---------------------------------------------------------------- réglages
+const N=240, TAU=Math.PI*2, PAS=1/60;
+const COULEUR={moi:'#B8432F',ia1:'#2F6690',ia2:'#3A7D6B',ia3:'#72579C',auteurs:'#B9822A',collegue:'#80634B',etudiants:'#C25F76',question:'#9E2F22',reel:'#26221F'};
+const VOIX=[
+  {id:'ia1',nom:'une IA',a:-0.45,f:1.5,p:0},
+  {id:'ia2',nom:'une autre IA',a:2.65,f:1.5,p:Math.PI},
+  {id:'ia3',nom:'un agent',a:1.15,f:0.9,p:1},
+  {id:'auteurs',nom:'des auteurs',a:-2.3,f:0.7,p:2},
+  {id:'collegue',nom:'un collègue',a:0.45,f:1.1,p:4},
+  {id:'etudiants',nom:'des étudiants',a:-1.35,f:1.9,p:5},
+  {id:'question',nom:'la question',a:1.15,f:2.6,p:0},
+];
+const CHOEUR={ia1:1,ia2:.9,ia3:.6,auteurs:.8,collegue:.6,etudiants:.6};
+const PIERRE=[[0.9,.9,.5]];
+const PLEIN={moi:1,voix:CHOEUR,reel:PIERRE};
+// Ce que fait la forme pendant chaque phrase.
+const DOSE={
+  o1:{},o2:{},o3:{},
+  i1:{moi:1.2}, i2:{moi:.5,tremble:1}, i3:{moi:1.3,voix:{ia1:1.7},revele:1,cam:1.12},
+  v1:{moi:.9,voix:{ia1:1,auteurs:.8,collegue:.6}}, v2:{moi:.8,voix:CHOEUR}, v3:{moi:.8,voix:CHOEUR,ecarts:1,cam:1.08},
+  r1:{moi:.8,voix:CHOEUR,reel:[[0.9,.86,.5]]},
+  r2:{moi:.8,voix:CHOEUR,reel:[[0.9,.84,.5],[-2.75,.98,.3],[-1.75,1.0,.24]]},
+  r3:{moi:.8,voix:CHOEUR,reel:[[0.9,.72,.56],[-2.75,.82,.34],[-1.75,.86,.28]],cam:1.1},
+  n1:{...PLEIN},
+  n2:{moi:0,cycle:1,reel:PIERRE},
+  n3:{moi:1.7,voix:{},reel:PIERRE,tourne:2.4,enfle:-.16,cam:1.15},
+  n4:{moi:.6,voix:{ia1:1.6,ia2:1.5,ia3:1.3,auteurs:1.4,collegue:1.2,etudiants:1.2},enfle:.34,flou:1,cam:.92},
+  n5:{moi:1.1,voix:{ia1:1.5,ia2:1.4,ia3:.5,auteurs:1,collegue:.6,etudiants:.6},reel:PIERRE},
+  a1:{vers:-0.45,moi:1.3,voix:{ia1:2.1},unisson:'ia1',reel:null,cam:1.05},
+  a2:{vers:-0.45,moi:1.2,voix:{ia1:1.7,ia2:2},unisson:'ia1',noms:{ia2:'le second avis'}},
+  a3:{vers:-0.45,moi:1.6,voix:{ia1:1.2,ia2:.25},noms:{ia2:'le second avis'},cam:1.1},
+  d1:{moi:.9,voix:{ia1:2,ia2:2},pince:1},
+  d2:{moi:1,voix:{ia1:1.2,ia2:1.2,question:2},pince:1,cam:1.12},
+  p1:{moi:1,voix:{ia1:1.2},noms:{ia1:'l\'IA'}},
+  p2:{moi:.7,voix:{ia1:1.7},tourne:.9,noms:{ia1:'l\'IA'}},
+  p3:{moi:.9,voix:{ia1:2.1},unisson:'ia1',vers:-0.45,noms:{ia1:'l\'IA'},cam:1.05},
+  c1:{moi:1,voix:{ia1:.8},vers:-0.45,reel:[[0.9,.5,.72]],brutal:1,nomReel:'la licence',noms:{ia1:'l\'IA'}},
+  c2:{moi:1,voix:{ia1:.8},reel:[[0.9,.55,.68]],nomReel:'la licence',noms:{ia1:'l\'IA'}},
+  c3:{moi:1.4,voix:{ia1:.6},reel:[[0.9,.6,.64]],nomReel:'la licence',noms:{ia1:'l\'IA'},cam:1.08},
+  g1:{moi:1,voix:CHOEUR,mur:.45},
+  g2:{moi:1,voix:{ia1:1,auteurs:.9},mur:.7},
+  g3:{moi:1,voix:{ia1:1.6,auteurs:1.4,ia2:.8,etudiants:.8,collegue:.8,ia3:.6},mur:1,cam:.9},
+  g4:{moi:1.2,voix:{ia1:2.2,auteurs:2,ia2:.8,etudiants:.8,collegue:.8,ia3:.6},mur:1,cam:.9},
+  g5:{moi:.9,voix:CHOEUR,brise:1,cam:.95},
+  f1:{...PLEIN,cernes:1,depart:1},
+  f2:{moi:1.9,voix:CHOEUR,reel:PIERRE,retour:1,depart:1,cam:1.05},
+  f3:{moi:1.6,voix:{ia1:1.5,ia2:1.4,ia3:.9,auteurs:1.2,collegue:.9,etudiants:1},reel:PIERRE,enfle:.14,depart:1},
+};
+const TEINTE={accord:'#2F6690',divergence:'#3A7D6B',casse:'#B8432F'};
+const PERLE={accord:-0.75,divergence:2.2,casse:0.62};
+const BRECHES=[-0.45,-2.3];   // les seules ouvertures de la règle devenue mur
+
+// ---------------------------------------------------------------- chronologie
+let LIGNES=[], DUREE=0;
+function chronologie(voix){
+  const d=window.DUREES[voix]||{};LIGNES=[];let t=0;
+  for(const s of window.RECIT){
+    t+=s.avant;
+    for(const l of s.lignes){
+      const dur=d[l.id]||Math.max(1.4,l.t.length/14);
+      LIGNES.push({...l,scene:s.scene,chapitre:s.chapitre,debut:t,dur,fin:t+dur+l.pause});t+=dur+l.pause;
+    }
+  }
+  DUREE=t;
+}
+chronologie();
+const ligne=id=>LIGNES.find(l=>l.id===id);
+const ligneA=t=>{let r=LIGNES[0];for(const l of LIGNES){if(l.debut-.35<=t)r=l;else break;}return r;};
+
+// ---------------------------------------------------------------- la forme
+const lisse=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+const ecart=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+function nouvelleForme(){
+  return{r:new Float32Array(N).fill(1),v:new Float32Array(N),repos:new Float32Array(N).fill(1),
+    moi:0,phi:-1.1,loin:.2,voix:Object.fromEntries(VOIX.map(v=>[v.id,0])),
+    pierres:[0,1,2].map(i=>({a:0.9-i*1.9,d:3.2,t:.4})),
+    d:{ordre:0,enfle:0,pince:0,flou:0,mur:0,cernes:0,retour:0,depart:0,tremble:0,cam:1,revele:0,ecarts:0},
+    traces:[],perles:[],souris:null,onde:null,brise:null,fissure:null,secousse:-9,t:0};
+}
+function sommetsPierre(p){
+  const cx=Math.cos(p.a)*(p.d+p.t*.45), cy=Math.sin(p.a)*(p.d+p.t*.45);
+  return[1,.72,.95,.62,1.05,.78,.9].map((k,i)=>{const a=i/7*TAU+p.a*.6;return[cx+Math.cos(a)*k*p.t,cy+Math.sin(a)*k*p.t];});
+}
+function obstacle(s,c,si){
+  let min=Infinity;
+  for(let i=0;i<s.length;i++){
+    const [x1,y1]=s[i],[x2,y2]=s[(i+1)%s.length],ex=x2-x1,ey=y2-y1,den=c*ey-si*ex;
+    if(Math.abs(den)<1e-6)continue;
+    const t=(x1*ey-y1*ex)/den,u=(x1*si-y1*c)/den;
+    if(t>0&&u>=0&&u<=1&&t<min)min=t;
+  }
+  return min;
+}
+const angleVoix=(F,v,dose)=>dose.unisson===v.id?F.phi:v.a+0.12*Math.sin(F.t*.23+v.p);
+const poussee=(F,v,dose)=>F.voix[v.id]*(dose.unisson===v.id?0.95+0.1*Math.sin(F.t*2.2):0.45+(0.75+0.35*F.d.ecarts)*Math.sin(F.t*v.f*(1+F.d.ecarts)+v.p));
+function avancer(F,dose){
+  F.t+=PAS;const k=1-Math.exp(-PAS*2.2);
+  F.moi+=((dose.moi||0)-F.moi)*k;
+  for(const cle in F.d){const but=cle==='cam'?(dose.cam||1):(dose[cle]||0);F.d[cle]+=(but-F.d[cle])*(1-Math.exp(-PAS*1.6));}
+  // privée d'intention : chaque voix à son tour emporte tout
+  const tour=dose.cycle?Object.keys(CHOEUR)[Math.floor(F.t/.95)%6]:null;
+  for(const v of VOIX){
+    const but=tour?(v.id===tour?2.6:v.id in CHOEUR?.12:0):((dose.voix||{})[v.id]||0);
+    F.voix[v.id]+=(but-F.voix[v.id])*(tour?1-Math.exp(-PAS*6):k);
+  }
+  if(dose.vers!==undefined)F.phi+=ecart(dose.vers,F.phi)*(1-Math.exp(-PAS*1.1));
+  if(dose.tourne)F.phi+=dose.tourne*PAS;
+  F.loin+=((dose.loin?.46:.2)-F.loin)*k;
+  if(dose.pivote){const c=F.repos.slice();for(let i=0;i<N;i++)F.repos[i]=c[i]+(c[(i+1)%N]-c[i])*.55;}
+  // le réel
+  F.pierres.forEach((p,i)=>{
+    let cible=(dose.reel||[])[i]||[p.a,3.2,p.t];
+    const ailleurs=Math.abs(ecart(cible[0],p.a))>.6;
+    if(ailleurs){if(p.d>2.1)p.a=cible[0];else cible=[p.a,3.2,p.t];}
+    const kp=1-Math.exp(-PAS*(dose.brutal&&!ailleurs?9:ailleurs?3.5:1.8));
+    p.a+=ecart(cible[0],p.a)*kp;p.d+=(cible[1]-p.d)*kp;p.t+=(cible[2]-p.t)*kp;
+  });
+  const solides=F.pierres.filter(p=>p.d<2.4).map(sommetsPierre);
+  if(F.souris)solides.push(sommetsPierre(F.souris));
+  const D=F.d, age=F.onde?F.t-F.onde.t:9;
+  for(let i=0;i<N;i++){
+    const a=i/N*TAU;
+    let but=F.repos[i];
+    for(const v of VOIX){if(F.voix[v.id]<.02)continue;const e=ecart(a,angleVoix(F,v,dose));but+=poussee(F,v,dose)*0.19*Math.exp(-e*e/(dose.unisson===v.id?.05:.11));}
+    const c=Math.cos(ecart(a,F.phi));
+    but+=F.moi*(0.3*Math.pow(Math.max(0,c),5)-0.04);
+    but+=D.enfle;
+    if(D.pince>.01)for(const q of [1.1,-2.04]){const e=ecart(a,q);but-=D.pince*.26*Math.exp(-e*e/.16)*(q>0?1-Math.min(1,F.voix.question):1);}
+    but+=(0.018*Math.sin(3*a+F.t*1.3)+0.012*Math.sin(5*a-F.t*.9)+0.006*Math.sin(11*a+F.t*2.1))*(1+2*D.flou);
+    but=but*(1-D.ordre)+(1.06+0.07*Math.cos(6*(a-F.phi)))*D.ordre;
+    if(age<2.6){const e=Math.abs(ecart(a,F.onde.a))-age*1.5;but+=.16*Math.exp(-e*e/.03)*(1-age/2.6);}
+    F.v[i]+=(but-F.r[i])*PAS*(dose.cycle?70:42);F.v[i]*=Math.exp(-PAS*5.5);F.r[i]+=F.v[i]*PAS;
+  }
+  const copie=F.r.slice();
+  for(let i=0;i<N;i++)F.r[i]=copie[i]*.84+(copie[(i+1)%N]+copie[(i+N-1)%N])*.08;
+  const limiter=memoire=>{for(const s of solides)for(let i=0;i<N;i++){
+    const a=i/N*TAU,d=obstacle(s,Math.cos(a),Math.sin(a))-0.025;
+    if(d<F.r[i]){F.r[i]=Math.max(.3,d);F.v[i]=0;if(memoire&&F.souris)F.repos[i]+=(F.r[i]-F.repos[i])*PAS*.8;}
+  }};
+  limiter(true);
+  for(let p=0;p<3;p++){const c2=F.r.slice();for(let i=0;i<N;i++)F.r[i]=c2[i]*.5+(c2[(i+1)%N]+c2[(i+N-1)%N])*.25;limiter(false);}
+}
+// Ce qu'une épreuve laisse : un cerne, une déformation durable, une perle.
+function marquer(F,cle){
+  const avant=F.repos.reduce((s,x)=>s+x,0)/N;
+  F.traces.push({r:F.r.slice(),teinte:TEINTE[cle]});
+  for(let i=0;i<N;i++)F.repos[i]+=(F.r[i]-F.repos[i])*.26;
+  const apres=F.repos.reduce((s,x)=>s+x,0)/N, cible=Math.min(1.1,avant*1.02);
+  for(let i=0;i<N;i++)F.repos[i]=Math.max(.7,Math.min(1.32,F.repos[i]*cible/apres));
+  poserPerle(F,cle);
+}
+function poserPerle(F,cle){F.perles=F.perles.filter(p=>p.cle!==cle).concat({a:PERLE[cle],cle,t:F.t});}
+
+// ---------------------------------------------------------------- dessin
+const toile=document.getElementById('toile'), g=toile.getContext('2d');
+let L=1280,H=720,dpr=1,grain;
+const POLICE='"Palatino Linotype",Palatino,Georgia,serif';
+function tailler(){
+  dpr=Math.min(2,window.devicePixelRatio||1);L=innerWidth;H=innerHeight;toile.width=L*dpr;toile.height=H*dpr;
+  const c=document.createElement('canvas');c.width=c.height=220;const x=c.getContext('2d');let s=7;
+  for(let i=0;i<2600;i++){s=(s*16807)%2147483647;const u=s%220;s=(s*16807)%2147483647;x.fillStyle=`rgba(90,70,45,${0.02+(s%50)/1000})`;x.fillRect(u,s%220,1,1);}
+  grain=g.createPattern(c,'repeat');
+}
+function alpha(hex,a){const n=parseInt(hex.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${Math.max(0,Math.min(1,a))})`;}
+function contour(r,cx,cy,R,echelle=1,flou=0,t=0){
+  g.beginPath();
+  const pas=R*echelle<60?4:1, fin=R*echelle>900?5:1;
+  for(let i=0;i<=N*fin;i+=pas){
+    const j=i/fin,i0=Math.floor(j)%N,i1=(i0+1)%N,m=j-Math.floor(j),a=j/N*TAU;
+    const rr=(r[i0]*(1-m)+r[i1]*m)*echelle+flou*Math.sin(7*a+t*1.7+flou*300);
+    const x=cx+Math.cos(a)*rr*R,y=cy+Math.sin(a)*rr*R;
+    i?g.lineTo(x,y):g.moveTo(x,y);
+  }
+  g.closePath();
+}
+const rayonA=(F,a)=>F.r[((Math.round(a/TAU*N)%N)+N)%N];
+const dansBreche=a=>BRECHES.some(b=>Math.abs(ecart(a,b))<.3);
+function texte(t,x,y,taille,couleur,a,align,italique){
+  if(a<=0)return;
+  g.font=`${italique?'italic ':''}${taille}px ${POLICE}`;g.textAlign=align;g.textBaseline='middle';g.fillStyle=alpha(couleur,a);g.fillText(t,x,y);
+}
+function pierre(p,cx,cy,R,vis){
+  const s=sommetsPierre(p);
+  g.beginPath();s.forEach(([x,y],i)=>i?g.lineTo(cx+x*R,cy+y*R):g.moveTo(cx+x*R,cy+y*R));g.closePath();
+  g.fillStyle=alpha('#26221F',.93*vis);g.fill();
+}
+function organisme(F,dose,cx,cy,R,niveau,opts){
+  const D=F.d;
+  g.save();contour(F.r,cx,cy,R);
+  g.fillStyle='#FBF8F1';g.fill();g.clip();
+  g.globalCompositeOperation='multiply';
+  for(const v of VOIX){
+    const s=F.voix[v.id];if(s<.04)continue;
+    const a=angleVoix(F,v,dose),r=rayonA(F,a),x=cx+Math.cos(a)*r*R*.86,y=cy+Math.sin(a)*r*R*.86,q=R*(.4+.24*Math.min(2,s));
+    const bloque=D.mur>.6&&!dansBreche(v.a);
+    const d=g.createRadialGradient(x,y,0,x,y,q);
+    d.addColorStop(0,alpha(bloque?'#9a948c':COULEUR[v.id],Math.min(.55,.28*s+.08*Math.max(0,poussee(F,v,dose)))*(bloque?.4:1)));d.addColorStop(1,alpha(COULEUR[v.id],0));
+    g.fillStyle=d;g.fillRect(x-q,y-q,2*q,2*q);
+  }
+  // cernes : la mémoire des passages
+  const n=F.traces.length;
+  F.traces.forEach((tr,k)=>{
+    const e=.4+.52*(k+1)/(n+1);
+    g.strokeStyle=alpha(tr.teinte,.5+D.cernes*.45);g.lineWidth=1.3+D.cernes*1.7;
+    contour(tr.r,cx,cy,R,e);g.stroke();
+  });
+  // ce que la boucle produit revient vers l'intention
+  const mx=cx+Math.cos(F.phi)*R*F.loin,my=cy+Math.sin(F.phi)*R*F.loin;
+  if(D.retour>.05&&n&&niveau===0)for(let i=0;i<70;i++){
+    const tr=F.traces[i%n],e=.4+.52*(i%n+1)/(n+1),j=(i*37)%N,a=j/N*TAU,u=(F.t*.32+i*.618)%1,w=u*u;
+    const x0=cx+Math.cos(a)*tr.r[j]*e*R,y0=cy+Math.sin(a)*tr.r[j]*e*R;
+    g.fillStyle=alpha(tr.teinte,D.retour*Math.sin(u*Math.PI));g.beginPath();g.arc(x0+(mx-x0)*w,y0+(my-y0)*w,R*.012,0,TAU);g.fill();
+  }
+  // l'intention : une braise
+  if(F.moi>.02){
+    const q=R*(.15+.16*F.moi)*(1+.05*Math.sin(F.t*2.2));
+    const tx=D.tremble*R*.045*Math.sin(F.t*11),ty=D.tremble*R*.03*Math.cos(F.t*13);
+    const braise=(x,y,q,a)=>{const d=g.createRadialGradient(x,y,0,x,y,q);
+      d.addColorStop(0,alpha(COULEUR.moi,.85*a));d.addColorStop(.35,alpha(COULEUR.moi,.35*a));d.addColorStop(1,alpha(COULEUR.moi,0));
+      g.fillStyle=d;g.beginPath();g.arc(x,y,q,0,TAU);g.fill();};
+    braise(mx+tx,my+ty,q,1);
+    if(D.tremble>.05)braise(mx-tx*2,my-ty*2,q*.8,D.tremble*.6);
+    // la part qui ne se découvre qu'au contact d'une proposition
+    if(D.revele>.02)braise(cx+Math.cos(-.45)*R*.62,cy+Math.sin(-.45)*R*.62,q*.95*D.revele,D.revele);
+  }
+  // fissures
+  if(F.fissure&&F.t-F.fissure.t<7){
+    const v=1-lisse((F.t-F.fissure.t-3)/4),a0=F.fissure.a;
+    g.strokeStyle=alpha('#26221F',.75*v);g.lineWidth=1.4;
+    for(const [decal,long] of [[-.5,.75],[0,1.05],[.55,.6]]){
+      let x=Math.cos(a0)*.62,y=Math.sin(a0)*.62;g.beginPath();g.moveTo(cx+x*R,cy+y*R);
+      const vers=a0+Math.PI+decal;
+      for(let i=1;i<=7;i++){x+=Math.cos(vers+.7*Math.sin(i*2.7+decal*9))*long/7;y+=Math.sin(vers+.7*Math.sin(i*2.7+decal*9))*long/7;g.lineTo(cx+x*R,cy+y*R);}
+      g.stroke();
+    }
+  }
+  g.restore();
+  // la membrane, un trait qui se redessine
+  g.lineJoin='round';
+  [[0,0,.9,1.6],[-.014,.008,.35,1],[.016,.01,.25,1],[-.034,.012,.13,1]].forEach(([e,fl,al,ep],i)=>{
+    if(niveau>1&&i)return;
+    g.strokeStyle=alpha('#26221F',al);g.lineWidth=ep;contour(F.r,cx,cy,R,1+e*(1+5*D.flou),fl*(1+4*D.flou),F.t+i);g.stroke();
+  });
+  // les voix
+  const RM=1.42;
+  for(const v of VOIX){
+    const s=F.voix[v.id];if(s<.12)continue;
+    const a=angleVoix(F,v,dose),p=poussee(F,v,dose),r=rayonA(F,a),loin=Math.max(r+.22,1.66-.14*Math.max(0,Math.min(1.6,p))+.04*Math.sin(F.t*v.f*.5));
+    const bloque=D.mur>.6&&!dansBreche(v.a),col=bloque?'#9a948c':COULEUR[v.id];
+    const x=cx+Math.cos(a)*loin*R,y=cy+Math.sin(a)*loin*R,bout=bloque?Math.max(r,RM):r,bx=cx+Math.cos(a)*bout*R,by=cy+Math.sin(a)*bout*R;
+    const ondule=.14*Math.sin(F.t*1.4+v.p),qx=cx+Math.cos(a+ondule)*(loin+bout)/2*R,qy=cy+Math.sin(a+ondule)*(loin+bout)/2*R;
+    g.strokeStyle=alpha(col,Math.min(.85,.25+.35*s));g.lineWidth=Math.max(.8,R*.006*(1+s));
+    g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(qx,qy,bx,by);g.stroke();
+    g.fillStyle=alpha(col,Math.min(1,.35+.6*s));g.beginPath();g.arc(x,y,R*(.02+.022*Math.min(2,s)),0,TAU);g.fill();
+    if(opts.noms&&s>.18){
+      const nom=(dose.noms||{})[v.id]||v.nom,cote=Math.cos(a)>=0;
+      texte(nom,x+(cote?1:-1)*R*.085,y,Math.max(13,R*.072),col,opts.noms*Math.min(1,s),cote?'left':'right',true);
+    }
+  }
+  // le mur : la règle qui trie
+  if(D.mur>.03&&niveau===0){
+    g.strokeStyle=alpha('#26221F',Math.min(.92,D.mur));g.lineWidth=1+R*.05*D.mur*D.mur;g.lineCap='butt';
+    const bords=BRECHES.map(b=>[((b-.3)%TAU+TAU)%TAU,((b+.3)%TAU+TAU)%TAU]).sort((x,y)=>x[0]-y[0]);
+    for(let i=0;i<bords.length;i++){const de=bords[i][1],a=bords[(i+1)%bords.length][0];g.beginPath();g.arc(cx,cy,RM*R,de,a<=de?a+TAU:a);g.stroke();}
+  }
+  if(F.brise&&F.t-F.brise.t<2.6&&niveau===0){
+    const u=(F.t-F.brise.t)/2.6;
+    g.strokeStyle=alpha('#26221F',.9*(1-u));g.lineWidth=R*.05*(1-u*.6);
+    for(let i=0;i<11;i++){
+      const a=i/11*TAU+.2,dist=RM+u*(.45+.35*((i*7)%5)/5),tour=u*((i%2)?1.6:-1.3);
+      const px=cx+Math.cos(a)*dist*R,py=cy+Math.sin(a)*dist*R,lg=R*.3,dir=a+Math.PI/2+tour;
+      g.beginPath();g.moveTo(px-Math.cos(dir)*lg/2,py-Math.sin(dir)*lg/2);g.lineTo(px+Math.cos(dir)*lg/2,py+Math.sin(dir)*lg/2);g.stroke();
+    }
+  }
+  // le réel
+  F.pierres.forEach((p,i)=>{
+    if(p.d>=2.4)return;
+    pierre(p,cx,cy,R,1);
+    if(opts.noms&&i===0&&p.d<1.6&&p.t>.3){const q=p.d+p.t*.45;texte(dose.nomReel||'contrainte',cx+Math.cos(p.a)*q*R,cy+Math.sin(p.a)*q*R,Math.max(14,R*.08),'#F3EEE4',opts.noms,'center',true);}
+  });
+  if(F.souris)pierre(F.souris,cx,cy,R,1);
+  // les perles : chaque épreuve passée, et dans chacune la forme entière
+  if(niveau<2)for(const p of F.perles){
+    const r=rayonA(F,p.a),x=cx+Math.cos(p.a)*r*R,y=cy+Math.sin(p.a)*r*R,q=R*.062;
+    if(q<2.5||x<-q*3||x>L+q*3||y<-q*3||y>H+q*3)continue;
+    const m=miniature(p.cle,F.t,niveau);
+    organisme(m.forme,m.dose,x,y,q,niveau+1,{});
+  }
+}
+// Une épreuve en petit : mêmes forces, même mécanique, mêmes perles.
+const DOSE_PERLE={accord:DOSE.a2,divergence:DOSE.d2,casse:{moi:1,voix:{ia1:1},reel:[[0.25,.7,.55]]}};
+const minis={};
+function miniature(cle,t,niveau){
+  const nom=cle+niveau,dose={...DOSE_PERLE[cle],noms:undefined,pivote:0};
+  let m=minis[nom];
+  if(!m){
+    m=minis[nom]={forme:nouvelleForme(),dose,dernier:t};
+    for(let i=0;i<220;i++)avancer(m.forme,dose);
+    marquer(m.forme,cle);for(let i=0;i<90;i++)avancer(m.forme,dose);
+    m.forme.perles=niveau<1?Object.keys(PERLE).filter(c=>c!==cle).map(c=>({a:PERLE[c],cle:c})):[];
+  }
+  let n=Math.min(8,Math.round((t-m.dernier)/PAS));
+  if(n<0||n>600){m.dernier=t;n=0;}
+  if(n>0){while(n--)avancer(m.forme,dose);m.dernier=t;}
+  return m;
+}
+
+// ---------------------------------------------------------------- texte à l'écran
+function lignesDe(t,large){
+  const mots=t.split(' '),out=[''];
+  for(const m of mots){const essai=(out[out.length-1]+' '+m).trim();if(g.measureText(essai).width>large&&out[out.length-1])out.push(m);else out[out.length-1]=essai;}
+  return out;
+}
+function legende(t,y,taille,a,italique){
+  if(a<=0)return;
+  g.font=`${italique?'italic ':''}${taille}px ${POLICE}`;g.textAlign='center';g.textBaseline='middle';
+  const l=lignesDe(t,Math.min(L*.84,900));
+  l.forEach((x,i)=>{const yy=y+(i-(l.length-1)/2)*taille*1.35;g.lineWidth=7;g.strokeStyle=alpha('#F3EEE4',a*.92);g.strokeText(x,L/2,yy);g.fillStyle=alpha('#26221F',a);g.fillText(x,L/2,yy);});
+}
+
+// ---------------------------------------------------------------- déroulé
+let finT=0, F=nouvelleForme(), temps=0, libre=false, courante=null;
+const doseA=()=>libre?{moi:1,voix:CHOEUR}:(DOSE[courante.id]||{});
+function evenements(l){
+  if(l.id==='c1'){F.secousse=F.t+.35;F.fissure={t:F.t+.35,a:.9};}
+  if(l.id==='g3')F.secousse=F.t;
+  if(l.id==='g5'){F.brise={t:F.t};F.secousse=F.t;}
+}
+function pas(){
+  temps+=PAS;
+  if(!libre){
+    const l=ligneA(Math.min(temps,DUREE-.01));
+    if(l!==courante){courante=l;evenements(l);}
+  }
+  avancer(F,doseA());
+  if(!libre)for(const l of LIGNES)if(l.trace&&temps>=l.fin-.3&&temps-PAS<l.fin-.3)marquer(F,l.trace);
+}
+function remettre(){F=nouvelleForme();temps=0;libre=false;courante=LIGNES[0];for(const k in minis)delete minis[k];}
+const aller=t=>{remettre();while(temps<Math.min(t,DUREE))pas();};
+
+function dessiner(){
+  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#F3EEE4';g.fillRect(0,0,L,H);g.fillStyle=grain;g.fillRect(0,0,L,H);
+  const l=courante,u=temps-l.debut,dose=doseA();
+  const R=Math.min(L*.19,H*.21)*F.d.cam*(1+.008*Math.sin(F.t*.6)), C=[L/2,H*(libre?.44-.06*lisse((F.t-finT)/1.2):.44)];
+  const choc=F.t-F.secousse;
+  if(choc>0&&choc<.9){const a=R*.06*Math.exp(-choc*5);C[0]+=a*Math.sin(choc*55);C[1]+=a*Math.cos(choc*47);}
+  const [cx,cy]=C;
+  if(!libre&&l.scene==='ouverture'&&l.id!=='o3'){
+    // la suite d'étapes, puis la ligne qui refuse de rester droite
+    const o2=ligne('o2'),ferme=lisse((temps-o2.debut)/(o2.dur+.4));
+    const point=j=>{const a=Math.PI+j*TAU,x1=(j-.5)*3.4*R;return[C[0]+x1*(1-ferme)+Math.cos(a)*R*ferme,C[1]+Math.sin(a)*R*ferme];};
+    const trace=l.id==='o1'?lisse((temps-.6)/(l.dur)):1;
+    g.strokeStyle=alpha('#26221F',.85);g.lineWidth=1.6;g.beginPath();
+    for(let i=0;i<=200*trace;i++){const [x,y]=point(i/200);i?g.lineTo(x,y):g.moveTo(x,y);}
+    g.stroke();
+    for(let i=0;i<5;i++){
+      const j=(i+.5)/5;if(j>trace)break;const [x,y]=point(j),q=R*.055*(1-ferme*.8);
+      g.fillStyle='#F3EEE4';g.beginPath();g.arc(x,y,q,0,TAU);g.fill();g.stroke();
+      texte(String(i+1),x,y,Math.max(11,R*.06),'#26221F',1-ferme*2,'center',true);
+    }
+  }else{
+    const noms=libre?.85:l.scene==='ouverture'?0:l.scene==='voix'?lisse((temps-ligne('v1').debut)/1.5):1;
+    if(!libre&&l.id==='o3'){g.globalAlpha=lisse(u/1.2);}
+    organisme(F,dose,cx,cy,R,0,{noms});
+    g.globalAlpha=1;
+    if(F.d.depart>.05){
+      g.setLineDash([3,7]);g.strokeStyle=alpha('#26221F',.55*F.d.depart);g.lineWidth=1.3;g.beginPath();g.arc(cx,cy,R,0,TAU);g.stroke();g.setLineDash([]);
+      texte('au départ',cx,cy-R-10,15,'#26221F',.7*F.d.depart,'center',true);
+    }
+  }
+  if(!libre&&l.id==='i1')texte('l\'intention',cx+Math.cos(F.phi)*R*.2,cy+Math.sin(F.phi)*R*.2+R*.34,17,COULEUR.moi,lisse(u/1),'center',true);
+  if(!libre&&l.id==='r2'){
+    const noms=['l\'institution','le calendrier','la machine'];
+    F.pierres.slice(1).forEach((p,i)=>{if(p.d<1.6){const q=p.d+p.t*1.5+.08,co=Math.cos(p.a);texte(noms[i+1],cx+co*q*R,cy+Math.sin(p.a)*q*R,15,'#26221F',lisse((u-.6-i*.8)/.6),co<-.4?'right':co>.4?'left':'center',true);}});
+  }
+  const taille=Math.max(19,Math.min(31,L*.0235)),marge=Math.max(22,L*.03);
+  if(libre){
+    const v=F.t-finT,bas=menu.offsetHeight||34;
+    legende('Ce que vous venez de voir a été fait de cette manière.',H-bas-Math.max(118,H*.17),taille,lisse((v-.4)/.8),false);
+    legende('Une intention floue au départ. Plusieurs IA. Des versions écartées, un texte corrigé phrase par phrase.',H-bas-Math.max(66,H*.1),taille*.72,lisse((v-2.6)/.8),true);
+    texte('Déplacez la souris : elle agit comme une contrainte.',L/2,H-bas-28,13,'#5d554d',lisse((v-7)/.8),'center',true);
+    return;
+  }
+  if(l.chapitre){
+    const premiere=LIGNES.find(x=>x.chapitre===l.chapitre);
+    texte(l.chapitre,marge,marge+8,Math.max(17,Math.min(24,L*.018)),'#5d554d',lisse((temps-premiere.debut+.5)/1),'left',true);
+  }
+  g.fillStyle=alpha('#26221F',.35);g.fillRect(0,H-3,L*temps/DUREE,3);
+  const a=lisse((temps-l.debut+.15)/.45)*(1-lisse((temps-l.fin+.4)/.4));
+  const gros=l.scene==='ouverture'||l.scene==='fin';
+  legende(l.t,H-Math.max(66,H*.105)+(1-lisse((temps-l.debut+.15)/.5))*8,gros?taille*1.14:taille,a,false);
+}
+
+// ---------------------------------------------------------------- lecture
+let piste=null,dernier=0,horloge=0,pause=false,enRoute=false;
+const menu=document.getElementById('menu');
+function boucle(ms){
+  const dt=Math.min(.1,(ms-dernier)/1000||0);dernier=ms;
+  if(!pause){
+    if(libre){temps+=0;avancerLibre(dt);}
+    else{
+      // La voix commande l'horloge : image et phrases ne peuvent pas se décaler.
+      if(piste&&!piste.paused&&!piste.ended)horloge=piste.currentTime;else horloge+=dt;
+      let n=0;while(temps<Math.min(horloge,DUREE)&&n++<40)pas();
+      if(temps>=DUREE-.02){libre=true;finT=F.t;courante=LIGNES[LIGNES.length-1];menu.style.display='flex';}
+    }
+  }
+  dessiner();requestAnimationFrame(boucle);
+}
+let reste=0;
+function avancerLibre(dt){reste+=dt;while(reste>=PAS){avancer(F,doseA());reste-=PAS;}}
+function jouerDepuis(t){
+  menu.style.display='none';pause=false;aller(t);horloge=t;
+  if(piste){piste.currentTime=t;piste.play().catch(()=>{});}
+}
+function lancer(voix){
+  chronologie(voix&&voix.id);
+  piste=voix?new Audio(voix.fichier):null;
+  // Les deux lignes d'ouverture, puis la voix. Le son est chargé pendant ce temps.
+  // Lecture amorcée dans le clic : sans cela, un téléphone refuserait le son lancé plus tard.
+  if(piste){piste.preload='auto';piste.play().catch(()=>{});piste.pause();}
+  const intro=document.getElementById('intro');
+  intro.style.display='flex';void intro.offsetWidth;intro.style.opacity=1;
+  document.getElementById('accueil').style.display='none';
+  menuRemplir();
+  setTimeout(()=>{
+    jouerDepuis(0);
+    if(!enRoute){enRoute=true;requestAnimationFrame(ms=>{dernier=ms;requestAnimationFrame(boucle);});}
+    intro.style.opacity=0;setTimeout(()=>intro.style.display='none',800);
+  },3800);
+}
+function menuRemplir(){
+  menu.innerHTML='';
+  const bouton=(nom,f)=>{const b=document.createElement('button');b.textContent=nom;b.onclick=f;menu.appendChild(b);};
+  bouton('revoir depuis le début',()=>jouerDepuis(0));
+  [['ce qui compte','i1'],['si l\'une manque','n1'],['en pratique','a1'],['l\'exemple','p1'],['pourquoi pas de règle','g1'],['l\'adaptation','f1']].forEach(([nom,id])=>bouton(nom,()=>jouerDepuis(ligne(id).debut-.4)));
+  if(window.VOIX_DISPO.length)bouton('avec ou sans le son',()=>{if(piste)piste.pause();menu.style.display='none';document.getElementById('accueil').style.display='flex';});
+}
+const choix=document.getElementById('choix');
+for(const v of [...window.VOIX_DISPO,null]){
+  const b=document.createElement('button');b.textContent=v?v.nom:window.VOIX_DISPO.length?'Sans le son':'Lire sans voix';b.onclick=()=>lancer(v);choix.appendChild(b);
+}
+addEventListener('keydown',e=>{if(e.code==='Space'&&enRoute){e.preventDefault();pause=!pause;if(piste)pause?piste.pause():(!libre&&piste.play().catch(()=>{}));}});
+toile.addEventListener('pointermove',e=>{
+  if(!libre)return;
+  const R=Math.min(L*.19,H*.21),x=(e.clientX-L/2)/R,y=(e.clientY-H*.38)/R,a=Math.atan2(y,x),t=.26;
+  F.souris={a,d:Math.max(.55,Math.hypot(x,y)-t*.45),t};
+});
+toile.addEventListener('pointerleave',()=>F.souris=null);
+addEventListener('resize',()=>{tailler();if(!enRoute)return;dessiner();});
+tailler();
+// Image figée pour vérification : ?t=secondes, ou ?l=identifiant de phrase (&p=fraction)
+const q=new URLSearchParams(location.search);
+if(q.has('t')||q.has('l')){
+  chronologie(q.get('voix')||(window.VOIX_DISPO[0]||{}).id);
+  const l=q.has('l')?ligne(q.get('l')):null;
+  const t=l?l.debut+(l.fin-l.debut)*+(q.get('p')||.75):+q.get('t');
+  document.getElementById('accueil').style.display='none';
+  aller(t);
+  if(t>=DUREE){libre=true;finT=F.t-9;courante=LIGNES[LIGNES.length-1];menuRemplir();menu.style.display='flex';for(let i=0;i<200;i++)avancer(F,doseA());}
+  dessiner();
+}
+</script>
+</body>
+</html>
